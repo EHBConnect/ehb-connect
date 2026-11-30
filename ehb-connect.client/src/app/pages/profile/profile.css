@@ -43,6 +43,12 @@ h1 {
   margin: 20px 0;
 }
 
+  .fields > div,
+  .full-width {
+    border-bottom: 1px solid #334155;
+    padding-bottom: 16px;
+  }
+
 label {
   display: block;
   margin-bottom: 6px;
@@ -57,8 +63,14 @@ input[type="text"] {
   box-sizing: border-box;
 }
 
+.full-width {
+  margin-bottom: 20px;
+}
+
 .skills {
   margin: 10px 0 20px;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 16px;
 }
 
 .skill-tags {
