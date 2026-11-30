@@ -7,6 +7,8 @@ const PROXY_CONFIG = [
   {
     context: [
       "/weatherforecast",
+      //Whenever a request starts with /api, the frontend forwards it to the real backend.
+      "/api",
     ],
     target,
     secure: false
