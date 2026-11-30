@@ -5,6 +5,9 @@ import {
   Validators
 } from '@angular/forms';
 
+// Adding auth service
+import { Auth } from '../../services/auth'
+
 @Component({
   selector: 'app-register',
   standalone: false,
@@ -17,8 +20,24 @@ export class Register {
 
   form;
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private auth: Auth) {
     this.form = this.fb.nonNullable.group({
+      firstName: ['', [
+        Validators.required,
+        Validators.maxLength(50)
+      ]],
+      lastName: ['', [
+        Validators.required,
+        Validators.maxLength(50)
+      ]],
+      campus: ['', [
+        Validators.required,
+        Validators.maxLength(50)
+      ]],
+      programme: ['', [
+        Validators.required,
+        Validators.maxLength(100)
+      ]],
       email: ['', [
         Validators.required,
         Validators.email
@@ -48,13 +67,16 @@ export class Register {
       return;
     }
 
-    // TODO US-01:
-    // Registreer gebruiker via ASP.NET Core API.
-    // De backend bestaat hiervoor nog niet.
+    const { confirmPassword, ...request } = this.form.getRawValue();
 
-    this.message =
-      'Het formulier is geldig. Registratie wordt ' +
-      'beschikbaar zodra de backend gekoppeld is.';
+    this.auth.register(request).subscribe({
+      next: (response) => {
+        this.message = response.message;
+      },
+      error: () => {
+        this.message = 'Registratie mislukt. Controleer je gegevens en probeer opnieuw.';
+      }
+    });
   }
 }
 
