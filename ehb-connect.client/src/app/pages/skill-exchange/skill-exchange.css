@@ -1,0 +1,91 @@
+.skill-container {
+  padding: 40px 20px;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+  .tabs button {
+    background: #334155;
+    color: white;
+    border: none;
+    padding: 8px 20px;
+    border-radius: 20px;
+    cursor: pointer;
+  }
+
+    .tabs button.active {
+      background: #1e2937;
+    }
+
+.search {
+  max-width: 500px;
+  margin: 0 auto 30px;
+}
+
+  .search input {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 25px;
+    border: none;
+    background: #334155;
+    color: white;
+    box-sizing: border-box;
+  }
+
+    .search input::placeholder {
+      color: #94a3b8;
+    }
+
+.skill-list {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.skill-card {
+  display: flex;
+  gap: 20px;
+  background: #1e2937;
+  color: white;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.skill-image {
+  width: 100px;
+  height: 80px;
+  background: #334155;
+  border-radius: 8px;
+  flex-shrink: 0;
+}
+
+.skill-content h3 {
+  margin: 0 0 8px;
+}
+
+.skill-content p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.skill-content button {
+  background: white;
+  color: #1e2937;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+}
