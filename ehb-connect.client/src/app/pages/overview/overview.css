@@ -1,0 +1,65 @@
+.overview-container {
+  padding: 60px 20px;
+  text-align: center;
+}
+
+h1 {
+  margin-bottom: 50px;
+}
+
+.steps {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 30px;
+  max-width: 900px;
+  margin: 0 auto 50px;
+  flex-wrap: wrap;
+}
+
+.step {
+  background: #1e2937;
+  color: white;
+  padding: 30px 24px;
+  border-radius: 16px;
+  width: 220px;
+}
+
+.circle {
+  width: 50px;
+  height: 50px;
+  background: white;
+  color: #1e2937;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 20px;
+  margin: 0 auto 16px;
+}
+
+.step h3 {
+  margin: 0 0 8px;
+}
+
+.step p {
+  margin: 0;
+  font-size: 14px;
+  color: #cbd5e1;
+}
+
+.arrow {
+  font-size: 28px;
+  color: #94a3b8;
+}
+
+.tagline {
+  font-size: 18px;
+  font-weight: 500;
+  color: #1e2937;
+  border: 2px solid #1e2937;
+  display: inline-block;
+  padding: 12px 24px;
+  border-radius: 8px;
+}
