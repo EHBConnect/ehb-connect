@@ -6,10 +6,12 @@ namespace ehb_connect.Server.DTO
     {
         [Required]
         [EmailAddress]
+        [StringLength(256)]
         public string Email { get; set; } = string.Empty;
 
+        // R01: at least 12 characters (same as IdentityOptions in Program.cs); max 128
         [Required]
-        [MinLength(6)]
+        [StringLength(128, MinimumLength = 12)]
         public string Password { get; set; } = string.Empty;
 
         [Required]
