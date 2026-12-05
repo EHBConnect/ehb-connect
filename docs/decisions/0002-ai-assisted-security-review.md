@@ -67,6 +67,7 @@ We use **option C**, for the security process only.
   3. Dec 21–Jan 8: `/sec-pentest-plan`, `/sec-signoff`
 - `.claude/agents/`: one definition per review axis, read-only.
 - `.claude/settings.json`: the shared hooks.
+- - `docs/security/risks.md`: R01–R20 and SAT 1–13, the English working copy of Canvas section 10. The rulebook and the Risk agent read it; severity in reviews follows its inherent scores. Its Status and Evidence columns become the signed-off risk register (D7).
 - `.github/CODEOWNERS`: Tom for `/.claude/`, `/.github/`, `/docs/security/`, `/docs/decisions/`. Code-owner review is *not* required by the ruleset (Tom can't approve his own PRs); CODEOWNERS only requests Tom's review automatically. Agents are kept out of `.claude/` by the hooks.
 - `.gitignore`: `.scratch/` (local review reports).
 
@@ -79,6 +80,7 @@ We use **option C**, for the security process only.
 
 - Security methodology: D10 redesigned (factory, module M9).
 - `docs/security/dev-rules.md`: no change.
+- Canvas section 10 stays the hand-in version; risk changes go into `docs/security/risks.md` first (via a PR), then into Canvas the same week.
 
 ### Review
 
