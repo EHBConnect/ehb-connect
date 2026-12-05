@@ -2,6 +2,7 @@
 import { check } from "./guard.mjs";
 
 const bash = (command) => ({ tool_name: "Bash", tool_input: { command } });
+const ps = (command) => ({ tool_name: "PowerShell", tool_input: { command } });
 const file = (tool_name, file_path) => ({ tool_name, tool_input: { file_path } });
 
 const mustBlock = [
@@ -27,6 +28,14 @@ const mustBlock = [
   file("Write", "C:\\repo\\.claude\\skills\\security-rulebook\\SKILL.md"),
   file("Edit", "/home/x/repo/.claude/hooks/guard.mjs"),
   file("Write", ".env"),
+  ps("git push origin main"),
+  ps("Get-Content .env"),
+  ps("Get-Content ehb-connect.Server\\appsettings.Development.json"),
+  ps("Set-Content .claude\\settings.json '{}'"),
+  ps("gh pr review 42 --approve"),
+  ps("Get-ChildItem env:"),
+  ps("echo $env:DOCS_BOT_TOKEN"),
+  bash("printenv"),
 ];
 
 const mustAllow = [
@@ -44,6 +53,9 @@ const mustAllow = [
   file("Read", "src/environments/environment.ts"),
   file("Edit", "ehb-connect.Server/Controllers/UserController.cs"),
   file("Write", ".scratch/sec-review/PR-42.md"),
+  ps("git status"),
+  ps("dotnet test"),
+  ps("Get-Content ehb-connect.Server/Program.cs"),
   { tool_name: "Grep", tool_input: { pattern: "FromSqlRaw", path: "ehb-connect.Server" } },
 ];
 

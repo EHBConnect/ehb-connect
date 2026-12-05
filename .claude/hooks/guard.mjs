@@ -19,6 +19,7 @@ const BASH_RULES = [
   [/(^|[\s"'\/\\=])\.env(\.[\w.-]+)?(?=$|[\s"'])/i, "reading .env files is blocked (secrets)"],
   [/appsettings\.[\w-]+\.json/i, "reading appsettings.*.json is blocked (may hold secrets)"],
   [/usersecrets|secrets\.json|user-secrets\s+list/i, "reading user secrets is blocked"],
+  [/\$env:|\bGet-ChildItem\s+env:|\bgci\s+env:|\bprintenv\b|^\s*env\s*$/im, "dumping environment variables is blocked (may hold secrets)"],
   [/\.claude[\/\\]/i, "shell access to .claude/ is blocked (guardrails are edited by humans only)"],
 ];
 
@@ -34,7 +35,8 @@ export function check(event) {
   const tool = event?.tool_name ?? "";
   const input = event?.tool_input ?? {};
 
-  if (tool === "Bash") {
+  // Shell tools: Bash (Git Bash) on systems with Git for Windows, PowerShell otherwise.
+  if (tool === "Bash" || tool === "PowerShell") {
     const cmd = String(input.command ?? "");
     for (const [re, why] of BASH_RULES) if (re.test(cmd)) return why;
     return null;

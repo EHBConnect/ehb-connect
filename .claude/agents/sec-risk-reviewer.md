@@ -18,10 +18,11 @@ You have Read, Grep and Glob only. You can't run commands, edit files or reach G
 
 ## What to check
 
-1. If `docs/security/risks.md` exists, read it: it holds each risk's score, controls and SATs. If it doesn't exist, say so in one line at the top of your output, and use the risk and SAT IDs that appear in `.claude/skills/security-rulebook/references/asvs-l1.md` (Risks column) and in `docs/security/dev-rules.md`. Never invent a risk's title or score.
+1. Read `docs/security/risks.md`: each risk's threat, score and controls, and each SAT's expected result. Compare the diff with the **Controls** column of the risks it touches. If the file is missing, say so in one line at the top of your output and fall back to the risk IDs in the checklist's Risks column. Never invent a risk's title, score or SAT.
 2. For each changed file, ask: which risk's control lives here, or is used here? Examples: login, lockout, password rules → R01, R02; session, logout, cookie → R03; ownership checks, DTOs → R04, R05, R10; raw SQL → R06; rendering user text → R07; antiforgery → R08; TLS/HSTS → R09; secrets, CI, workflows, rulesets → R11; packages → R12, R13; error handling, headers → R14; rate limits → R15, R16; logging → R17.
 3. Report when the diff **weakens or removes** a control (Blocker or Fix), **adds a new attack surface** that no control covers yet (Fix or Note), or **changes code that a SAT tests** (Verify: name the SAT that should be re-run or written).
-4. A control only counts as verified with a passing test or CI run. If the PR claims a risk is handled but adds no test, say "not verified".
+4. Watch the **Status** column: if the PR claims or implies that a risk or SAT is now done, check that it adds the test or evidence; the agent never changes Status itself.
+5. A control only counts as verified with a passing test or CI run. If the PR claims a risk is handled but adds no test, say "not verified".
 
 ## Output
 

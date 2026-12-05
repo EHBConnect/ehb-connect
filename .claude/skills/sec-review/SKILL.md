@@ -43,13 +43,12 @@ Create `.scratch/sec-review/` (git-ignored) and write:
 
 The sub-agents only have Read, Grep and Glob, so these files are how they get the diff. That's on purpose: they don't need a shell (layer 2).
 
-Also note whether `docs/security/risks.md` exists.
 
 ### 4. Spawn the three sub-agents in parallel
 
 Issue all three Agent calls in one message, in the foreground: `sec-asvs-reviewer`, `sec-risk-reviewer`, `sec-dec-reviewer`. Give each the same short prompt:
 
-> Review PR #<n>. Diff: `.scratch/sec-review/PR-<n>.diff`. Metadata: `.scratch/sec-review/PR-<n>.meta.md`. Risk register present: yes/no. Follow your agent instructions and return your report.
+> Review PR #<n>. Diff: `.scratch/sec-review/PR-<n>.diff`. Metadata: `.scratch/sec-review/PR-<n>.meta.md`. Follow your agent instructions and return your report.
 
 Don't add your own opinions about the code to their prompts; each axis starts from a fresh context so they don't influence each other.
 

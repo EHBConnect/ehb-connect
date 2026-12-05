@@ -17,7 +17,7 @@ You are applying EhB Connect's own security rules, not general security opinion.
 | Risk register R01–R20 and SAT 1–13 | `docs/security/risks.md` | `R04`, `SAT 1` |
 | Law and client brief | GDPR; the assignment's Definition of Done (fictitious data only) | `GDPR`, `DoD` |
 
-Read the files when you need them; don't work from memory of them. If `docs/security/risks.md` doesn't exist yet, you can still cite the risk and SAT IDs that the checklist and dev rules mention, but say in your output that the risk register isn't in the repo yet.
+Read the files when you need them; don't work from memory of them. `docs/security/risks.md` holds R01–R20 (threat, score, controls) and SAT 1–13 (test, expected result). Quote a risk's control or a SAT's expected result from there; never from memory.
 
 **Precedence when sources conflict** (methodology A1): law, then the client's brief, then everything else. Decision records, the checklist and the dev rules are the team's own choices. **When two of them disagree, report the conflict to Tom. Don't pick a winner yourself.**
 
@@ -48,14 +48,16 @@ The J1 security gate (`.github/workflows/security.yml`) catches these determinis
 
 ## 5. Severity
 
+Severity follows the inherent risk score in `docs/security/risks.md` (the score before controls, because a control you're reviewing may not exist yet).
+
 | Severity | When |
 |---|---|
-| **Blocker** | Breaks an Active `Review` row tied to R03, R04, R05, R10 or R11, or weakens a gate (section 4) |
-| **Fix** | Breaks any other Active row, a dev rule, or a decision record |
+| **Blocker** | Breaks or weakens a control for a **very high** risk (≥ 15: R01, R04, R05, R06, R10, R11, R13), or weakens a gate (section 4) |
+| **Fix** | Breaks a control for a **high** risk (10–14: R03, R07, R09, R12, R14, R19, R20), or any other Active row, dev rule or decision record |
 | **Verify** | The code looks right, but a `Verify` row or a SAT needs a test or a Burp check to prove it |
-| **Note** | A parked trigger, an N/A reason that changed, or a ⚠ 0001 row in play |
+| **Note** | A parked trigger, an N/A reason that changed, a ⚠ 0001 row in play, or a medium/low risk detail |
 
-*The Blocker risk list is a starting point until `docs/security/risks.md` holds the scores; then Blocker means a very-high or high risk in the register.*
+If the register and this table disagree (scores changed), the register wins; report it under **Rulebook issues**.
 
 ## 6. What you never say
 
