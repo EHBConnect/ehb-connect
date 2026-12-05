@@ -67,7 +67,7 @@ We use **option C**, for the security process only.
   3. Dec 21–Jan 8: `/sec-pentest-plan`, `/sec-signoff`
 - `.claude/agents/`: one definition per review axis, read-only.
 - `.claude/settings.json`: the shared hooks.
-- `.github/CODEOWNERS`: `/.claude/ @<Tom's GitHub username>`; the `Protect Main` ruleset requires code-owner review.
+- `.github/CODEOWNERS`: Tom for `/.claude/`, `/.github/`, `/docs/security/`, `/docs/decisions/`. Code-owner review is *not* required by the ruleset (Tom can't approve his own PRs); CODEOWNERS only requests Tom's review automatically. Agents are kept out of `.claude/` by the hooks.
 - `.gitignore`: `.scratch/` (local review reports).
 
 ### Team
