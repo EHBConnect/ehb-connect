@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
+import { Auth } from '../../services/auth';
 
 @Component({
   selector: 'app-sidebar',
@@ -7,5 +9,14 @@ import { Component } from '@angular/core';
   styleUrl: './sidebar.css',
 })
 export class Sidebar {
+  constructor(
+    private auth: Auth,
+    private router: Router
+  ) { }
 
+  logout() {
+    this.auth.logout().subscribe({
+      next: () => this.router.navigate(['/login'])
+    });
+  }
 }

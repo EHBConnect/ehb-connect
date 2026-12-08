@@ -33,4 +33,15 @@ export class Auth {
   register(request: RegisterRequest): Observable<RegisterResponse> {
     return this.http.post<RegisterResponse>(this.registerUrl, request);
   }
+
+  //Identity post endpoint log in existing users
+  login(email: string, password: string) {
+    return this.http.post('/login?useCookies=true', { email, password }, {
+      withCredentials: true
+    });
+  }
+  //Same for the logout endpoint
+  logout() {
+    return this.http.post('/api/auth/logout', {});
+  }
 }

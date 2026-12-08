@@ -7,6 +7,7 @@ import {
 
 // Adding auth service
 import { Auth } from '../../services/auth'
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-register',
@@ -20,7 +21,7 @@ export class Register {
 
   form;
 
-  constructor(private fb: FormBuilder, private auth: Auth) {
+  constructor(private fb: FormBuilder, private auth: Auth, private router: Router) {
     this.form = this.fb.nonNullable.group({
       firstName: ['', [
         Validators.required,
@@ -72,6 +73,7 @@ export class Register {
     this.auth.register(request).subscribe({
       next: (response) => {
         this.message = response.message;
+        this.router.navigate(['/login'])
       },
       error: () => {
         this.message = 'Registratie mislukt. Controleer je gegevens en probeer opnieuw.';

@@ -4,6 +4,8 @@ import {
   FormBuilder,
   Validators
 } from '@angular/forms';
+import { Auth } from '../../services/auth';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-login',
@@ -17,7 +19,7 @@ export class Login {
 
   form;
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private auth: Auth, private router: Router) {
     this.form = this.fb.nonNullable.group({
       email: ['', [
         Validators.required,
@@ -39,9 +41,14 @@ export class Login {
     // Verstuur credentials naar de login API.
     // Handel ongeldige credentials en sessies af.
 
-    this.message =
-      'Het formulier is geldig. Echt inloggen ' +
-      'wordt beschikbaar na de backendkoppeling.';
+    // Relevant values are extracted to be used/sent to the backend
+    const { email, password } = this.form.getRawValue();
+
+    // Call login service made in auth
+    this.auth.login(email, password).subscribe({
+      next: () => this.router.navigate(['/overview']), // If positive backend response then proceed to pverview page
+      error: () => this.message = 'Inloggen mislukt. Controleer je gegevens.'
+    });
   }
 }
 
