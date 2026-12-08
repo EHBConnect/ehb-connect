@@ -6,9 +6,8 @@ const target = env.ASPNETCORE_HTTPS_PORT ? `https://localhost:${env.ASPNETCORE_H
 const PROXY_CONFIG = [
   {
     context: [
-      "/weatherforecast",
-      //Whenever a request starts with /api, the frontend forwards it to the real backend.
       "/api",
+      "/login",
     ],
     target,
     secure: false

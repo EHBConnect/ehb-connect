@@ -1,6 +1,33 @@
-@ehb_connect.Server_HostAddress = http://localhost:5051
+@ehb_connect.Server_HostAddress = https://localhost:7065
 
-GET {{ehb_connect.Server_HostAddress}}/weatherforecast/
+### Register (anonymous)
+POST {{ehb_connect.Server_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test.student@example.com",
+  "password": "correct-horse-battery",
+  "firstName": "Test",
+  "lastName": "Student",
+  "campus": "Kaai",
+  "programme": "Toegepaste Informatica"
+}
+
+### Login with cookie (the only MapIdentityApi endpoint that stays reachable)
+POST {{ehb_connect.Server_HostAddress}}/login?useCookies=true
+Content-Type: application/json
+
+{
+  "email": "test.student@example.com",
+  "password": "correct-horse-battery"
+}
+
+### Protected endpoint: 401 without cookie, 200 after login
+GET {{ehb_connect.Server_HostAddress}}/api/user
 Accept: application/json
 
-###
+### Must be 404 now (blocked MapIdentityApi endpoint)
+POST {{ehb_connect.Server_HostAddress}}/register
+Content-Type: application/json
+
+{ "email": "x@example.com", "password": "correct-horse-battery" }
