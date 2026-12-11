@@ -40,9 +40,9 @@ updates:
       - dependency-name: "zone.js"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
 
-  # ASP.NET Core back end
+  # ASP.NET Core back end and the .NET test project (the Matching library has no packages)
   - package-ecosystem: "nuget"
-    directory: "/ehb-connect.Server"
+    directories: ["/ehb-connect.Server", "/ehb-connect.Matching.Tests"]
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5

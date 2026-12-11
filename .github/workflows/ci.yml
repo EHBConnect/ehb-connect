@@ -58,6 +58,6 @@ jobs:
       - name: Build
         run: dotnet build ehb-connect.Server/ehb-connect.Server.csproj -c Release -p:BuildProjectReferences=false
 
-      # Add when the first .NET test project exists:
-      # - name: Tests
-      #   run: dotnet test -c Release
+      # Unit tests of the matcher (pure library, no database needed).
+      - name: Tests
+        run: dotnet test ehb-connect.Matching.Tests/ehb-connect.Matching.Tests.csproj -c Release

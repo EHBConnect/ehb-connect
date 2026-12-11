@@ -1,4 +1,5 @@
-﻿using ehb_connect.Server.Models;
+﻿using ehb_connect.Server.Data.Configurations;
+using ehb_connect.Server.Models;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,6 +15,12 @@ namespace ehb_connect.Server.Data
         public DbSet<Skill> Skills { get; set; }
         public DbSet<UserSkill> UserSkills { get; set; }
         public DbSet<ProjectSkill> ProjectSkills { get; set; }
+        public DbSet<SkillLabel> SkillLabels { get; set; }
+        public DbSet<SkillHierarchy> SkillHierarchy { get; set; }
+        public DbSet<SkillRelation> SkillRelations { get; set; }
+        public DbSet<SkillCollection> SkillCollections { get; set; }
+        public DbSet<Occupation> Occupations { get; set; }
+        public DbSet<OccupationSkill> OccupationSkills { get; set; }
         public DbSet<ContactRequest> ContactRequests { get; set; }
         public DbSet<CollaborationAgreement> CollaborationAgreements { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
@@ -22,9 +29,6 @@ namespace ehb_connect.Server.Data
             builder.Entity<User>().ToTable("Users");
             builder.Entity<Project>().ToTable("Projects");
             builder.Entity<ProjectMember>().ToTable("ProjectMembers");
-            builder.Entity<Skill>().ToTable("Skills");
-            builder.Entity<UserSkill>().ToTable("UserSkills");
-            builder.Entity<ProjectSkill>().ToTable("ProjectSkills");
             builder.Entity<ContactRequest>().ToTable("ContactRequests");
             builder.Entity<CollaborationAgreement>().ToTable("CollaborationAgreements");
 
@@ -48,33 +52,18 @@ namespace ehb_connect.Server.Data
                 .WithMany(u => u.ProjectMembers)
                 .HasForeignKey(pm => pm.UserId);
 
-            
-            builder.Entity<UserSkill>()
-                .HasKey(us => new { us.UserId, us.SkillId });
 
-            builder.Entity<UserSkill>()
-                .HasOne(us => us.User)
-                .WithMany(u => u.UserSkills)
-                .HasForeignKey(us => us.UserId);
+            // Skills catalogue and user/project skills (docs/features/skills-model-design.md)
+            builder.ApplyConfiguration(new SkillConfiguration());
+            builder.ApplyConfiguration(new SkillLabelConfiguration());
+            builder.ApplyConfiguration(new SkillHierarchyConfiguration());
+            builder.ApplyConfiguration(new SkillRelationConfiguration());
+            builder.ApplyConfiguration(new SkillCollectionConfiguration());
+            builder.ApplyConfiguration(new OccupationConfiguration());
+            builder.ApplyConfiguration(new OccupationSkillConfiguration());
+            builder.ApplyConfiguration(new UserSkillConfiguration());
+            builder.ApplyConfiguration(new ProjectSkillConfiguration());
 
-            builder.Entity<UserSkill>()
-                .HasOne(us => us.Skill)
-                .WithMany(s => s.UserSkills)
-                .HasForeignKey(us => us.SkillId);
-
-           
-            builder.Entity<ProjectSkill>()
-                .HasKey(ps => new { ps.ProjectId, ps.SkillId });
-
-            builder.Entity<ProjectSkill>()
-                .HasOne(ps => ps.Project)
-                .WithMany(p => p.ProjectSkills)
-                .HasForeignKey(ps => ps.ProjectId);
-
-            builder.Entity<ProjectSkill>()
-                .HasOne(ps => ps.Skill)
-                .WithMany(s => s.ProjectSkills)
-                .HasForeignKey(ps => ps.SkillId);
             builder.Entity<ContactRequest>()
               .HasOne(cr => cr.Sender)
               .WithMany(u => u.SentContactRequests)
