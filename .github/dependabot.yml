@@ -39,6 +39,12 @@ updates:
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
       - dependency-name: "zone.js"
         update-types: ["version-update:semver-major", "version-update:semver-minor"]
+      # Jasmine majors must match what zone.js/testing supports (jasmine-core 7 broke it, see PR #40).
+      # Move them together with an Angular upgrade via `ng update`.
+      - dependency-name: "jasmine-core"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "karma-jasmine"
+        update-types: ["version-update:semver-major"]
 
   # ASP.NET Core back end
   - package-ecosystem: "nuget"
