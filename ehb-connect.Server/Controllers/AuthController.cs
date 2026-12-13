@@ -1,6 +1,7 @@
-﻿using ehb_connect.Server.DTO;
+using ehb_connect.Server.DTO;
 using ehb_connect.Server.Models;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -19,6 +20,8 @@ namespace ehb_connect.Server.Controllers
             _signInManager = signInManager;
         }
 
+        // Anonymous on purpose: you can't be logged in before you have an account (dev rule 1)
+        [AllowAnonymous]
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterDto model)
         {
@@ -39,10 +42,23 @@ namespace ehb_connect.Server.Controllers
 
             if (!result.Succeeded)
             {
-                return BadRequest(result.Errors);
+                // R02 / SAT 11: never say that an e-mail address is already registered.
+                // Password rule errors reveal nothing about other accounts, so those may be shown.
+                var passwordErrors = result.Errors
+                    .Where(e => e.Code.StartsWith("Password", StringComparison.Ordinal))
+                    .Select(e => e.Description)
+                    .ToArray();
+
+                return Problem(
+                    title: "Registration failed",
+                    detail: passwordErrors.Length > 0
+                        ? string.Join(" ", passwordErrors)
+                        : "Registration failed. Check your input or try another e-mail address.",
+                    statusCode: StatusCodes.Status400BadRequest);
             }
 
-            return Ok(new { message = "Account created successfully!", userId = user.Id });
+            // No user ID in the response: the client doesn't need it (R10)
+            return Ok(new { message = "Account created successfully." });
         }
 
         [HttpPost("logout")]
