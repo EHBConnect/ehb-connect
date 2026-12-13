@@ -293,6 +293,7 @@ Het project beschikt over aanvullende analysedocumentatie:
 - Agile backlog en acceptatiecriteria.
 - Databaseontwerp en klassendiagram.
 - API-documentatie.
+- [Skills-systeem: ontwikkelaarsgids](docs/features/skills-developer-guide.md) (endpoints, services, lokale setup) en [ontwerp](docs/features/skills-model-design.md).
 - Security Risk Assessment.
 - Technical Feasibility & Risk Assessment.
 - Technology Impact Cycle Tool (TICT).

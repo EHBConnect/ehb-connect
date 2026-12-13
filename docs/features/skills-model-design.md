@@ -2,6 +2,8 @@
 
 Status: decisions taken 2026-12-11 (point 3 still to confirm), importer decisions 8–10 and skills API decisions 11–14 taken 2026-12-13 · Author: Tom (tech lead)
 
+**Using the skills system** (endpoints, services, local setup, FAQ)? See the [developer guide](skills-developer-guide.md). This document explains *why* it is built this way.
+
 ## Why
 Skills are the core of the matching system. A flat list of skill names only supports exact matches ("SQL" = "SQL"). To match well, we need to know how skills relate ("PostgreSQL" is a kind of "database management systems"). ESCO already models this, so we import the structure, not just the names.
 
@@ -186,6 +188,8 @@ Not unit-tested: the EF part (`EscoDatabaseSync`), because that would need a dat
 **For PR 3:** a skill that left ESCO can still have `IsEnabled = true`. Autocomplete filters on `IsEnabled AND IsActive`. *Corrected in PR 3:* matching does **not** filter; it uses existing user and project skills as they are (decision 11).
 
 ## Skills API (PR 3)
+
+*How to call these endpoints and use the services: [skills-developer-guide.md](skills-developer-guide.md).*
 
 ### Endpoints
 | Method and path | Who | What |
