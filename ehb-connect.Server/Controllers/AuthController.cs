@@ -1,6 +1,6 @@
 ﻿using ehb_connect.Server.DTO;
 using ehb_connect.Server.Models;
-using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
@@ -11,10 +11,12 @@ namespace ehb_connect.Server.Controllers
     public class AuthController : ControllerBase
     {
         private readonly UserManager<User> _userManager;
+        private readonly SignInManager<User> _signInManager;
 
-        public AuthController(UserManager<User> userManager)
+        public AuthController(UserManager<User> userManager, SignInManager<User> signInManager)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
         }
 
         [HttpPost("register")]
@@ -29,7 +31,7 @@ namespace ehb_connect.Server.Controllers
                 Campus = model.Campus,
                 Programme = model.Programme,
                 Availability = model.Availability,
-                Role = "Student", 
+                Role = "Student",
                 IsVisible = true,
                 ProfileUpdatedAt = DateTime.UtcNow
             };
@@ -42,7 +44,13 @@ namespace ehb_connect.Server.Controllers
 
             return Ok(new { message = "Account created successfully!", userId = user.Id });
         }
+
+        [HttpPost("logout")]
+        [Authorize]
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+            return Ok(new { message = "Logged out successfully." });
+        }
     }
-
 }
-
