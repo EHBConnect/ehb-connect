@@ -1,0 +1,124 @@
+{
+  "count": 2,
+  "language": "en",
+  "offset": 0,
+  "total": 2,
+  "_links": {
+    "self": {
+      "href": "https://ec.europa.eu/esco/api/resource/concept?isInScheme=http://data.europa.eu/esco/concept-scheme/skills-hierarchy&language=en&selectedVersion=v1.2.0&offset=0&limit=100"
+    }
+  },
+  "_embedded": {
+    "http://data.europa.eu/esco/skill/5c26881e-2759-4a38-b136-5e0f6071b524": {
+      "className": "Concept",
+      "classId": "http://www.w3.org/2004/02/skos/core#Concept",
+      "uri": "http://data.europa.eu/esco/skill/5c26881e-2759-4a38-b136-5e0f6071b524",
+      "title": "organising, planning and scheduling work and activities",
+      "preferredLabel": {
+        "en": "organising, planning and scheduling work and activities",
+        "nl": "organiseren en plannen van werkzaamheden en activiteiten",
+        "de": "Organisation, Planung und zeitliche Planung von Arbeiten und Tätigkeiten"
+      },
+      "alternativeLabel": {
+        "en": [
+          "organising and planning"
+        ]
+      },
+      "description": {
+        "en": {
+          "literal": "Directing activities and tasks, establishing schedules and co-ordinating the activities of groups and individuals to complete objectives on time and within budget.",
+          "mimetype": "plain/text"
+        }
+      },
+      "code": "S4.2",
+      "status": "released",
+      "_links": {
+        "self": {
+          "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill/5c26881e-2759-4a38-b136-5e0f6071b524&language=en",
+          "uri": "http://data.europa.eu/esco/skill/5c26881e-2759-4a38-b136-5e0f6071b524",
+          "title": "organising, planning and scheduling work and activities"
+        },
+        "isInScheme": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/skills&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/skills",
+            "title": "ESCO skills"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/skills-hierarchy&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/skills-hierarchy",
+            "title": "ESCO skills hierarchy"
+          }
+        ],
+        "broaderConcept": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill/869fc2ce-478f-4420-8766-e1f02cec4fb2&language=en",
+            "uri": "http://data.europa.eu/esco/skill/869fc2ce-478f-4420-8766-e1f02cec4fb2",
+            "title": "management skills"
+          }
+        ],
+        "narrowerConcept": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill/e6eeb84c-ad99-42e2-b883-e6ce338aef59&language=en",
+            "uri": "http://data.europa.eu/esco/skill/e6eeb84c-ad99-42e2-b883-e6ce338aef59",
+            "title": "planning production processes"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill/190f64e1-b7b6-4c53-b20b-80f9215ef6ca&language=en",
+            "uri": "http://data.europa.eu/esco/skill/190f64e1-b7b6-4c53-b20b-80f9215ef6ca",
+            "title": "directing, supervising and coordinating projects"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill/0779d482-4154-4fbb-9a22-d9fd89c39d67&language=en",
+            "uri": "http://data.europa.eu/esco/skill/0779d482-4154-4fbb-9a22-d9fd89c39d67",
+            "title": "organising, planning and scheduling work and activities"
+          }
+        ]
+      }
+    },
+    "http://data.europa.eu/esco/isced-f/1000": {
+      "className": "Concept",
+      "classId": "http://www.w3.org/2004/02/skos/core#Concept",
+      "uri": "http://data.europa.eu/esco/isced-f/1000",
+      "title": "services not further defined",
+      "preferredLabel": {
+        "en": "services not further defined",
+        "nl": "diensten, niet nader gedefinieerd",
+        "de": "Dienstleistungen – nicht näher definiert"
+      },
+      "code": "1000",
+      "status": "released",
+      "_links": {
+        "self": {
+          "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/isced-f/1000&language=en",
+          "uri": "http://data.europa.eu/esco/isced-f/1000",
+          "title": "services not further defined"
+        },
+        "isInScheme": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/isced-f&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/isced-f",
+            "title": "International standard classification of education: fields of education and training 2013"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/skills-hierarchy&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/skills-hierarchy",
+            "title": "ESCO skills hierarchy"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/skills&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/skills",
+            "title": "ESCO skills"
+          }
+        ],
+        "broaderConcept": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/isced-f/100&language=en",
+            "uri": "http://data.europa.eu/esco/isced-f/100",
+            "title": "services not further defined"
+          }
+        ]
+      }
+    }
+  }
+}
