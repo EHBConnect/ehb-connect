@@ -1,6 +1,8 @@
+using ehb_connect.Server.Authorization;
 using ehb_connect.Server.Data;
 using ehb_connect.Server.Esco;
 using ehb_connect.Server.Models;
+using ehb_connect.Server.Skills;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -21,6 +23,9 @@ if (runEscoImport)
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Skills API: the cached skill graph and the services behind the skills endpoints
+builder.Services.AddSkillsApi(builder.Configuration);
 
 // Identity (decision 0001: interim = MapIdentityApi with cookie login)
 builder.Services.AddIdentityApiEndpoints<User>()
@@ -71,7 +76,14 @@ builder.Services.AddAuthorization(options =>
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
+
+    // ASVS 8.2.1 / R05: separate admin policy, [Authorize(Policy = Policies.Admin)]
+    options.AddPolicy(Policies.Admin, policy => policy
+        .RequireAuthenticatedUser()
+        .AddRequirements(new AdminRequirement()));
 });
+// Scoped: the handler reads the user's role from the database through UserManager.
+builder.Services.AddScoped<IAuthorizationHandler, AdminRequirementHandler>();
 
 // R14 / SAT 13: generic error responses (ProblemDetails), no stack traces
 builder.Services.AddProblemDetails();

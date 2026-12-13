@@ -1,6 +1,8 @@
 # EhB Connect — Skills model design
 
-Status: decisions taken 2026-12-11 (point 3 still to confirm), importer decisions 8–10 taken 2026-12-13 · Author: Tom (tech lead)
+Status: decisions taken 2026-12-11 (point 3 still to confirm), importer decisions 8–10 and skills API decisions 11–14 taken 2026-12-13 · Author: Tom (tech lead)
+
+**Using the skills system** (endpoints, services, local setup, FAQ)? See the [developer guide](skills-developer-guide.md). This document explains *why* it is built this way.
 
 ## Why
 Skills are the core of the matching system. A flat list of skill names only supports exact matches ("SQL" = "SQL"). To match well, we need to know how skills relate ("PostgreSQL" is a kind of "database management systems"). ESCO already models this, so we import the structure, not just the names.
@@ -18,6 +20,10 @@ Skills are the core of the matching system. A flat list of skill names only supp
 | 8 | Occupations that disappear from ESCO | **Deactivate, like skills.** `Occupation` gets `IsActive` + `LastSyncedAt`; never deleted |
 | 9 | Links that disappear from ESCO | **Link tables mirror ESCO.** Hierarchy, relations, labels, collections and occupation skills that ESCO dropped are removed (only rows where both ends are ESCO items). Skills and occupations themselves are never deleted |
 | 10 | Where the importer code lives | **Separate pure library `ehb-connect.Esco`** (download, cache, parsing, dedup, sync plan) + `ehb-connect.Esco.Tests`. Server only runs the command and applies the plan with EF. See ESCO importer |
+| 11 | Disabled or inactive skills in matching | **Matching uses existing user and project skills as they are.** `IsEnabled AND IsActive` only filters what users can pick (search). Otherwise disabling a skill would silently change existing projects' scores |
+| 12 | Refreshing the cached graph | **Version stamp, checked at most once a minute** (skill count, highest id, newest `LastSyncedAt`, link counts). Picks up a CLI import without a restart. Curation needs no refresh: `IsEnabled` isn't in the graph. See Skills API |
+| 13 | Who sees matches | Your own score: every logged-in user. Ranked candidates: the project's owner(s) and admins. Hidden, locked-out and non-student profiles are never matched; the owner and members aren't ranked. See Skills API |
+| 14 | Endpoint tests | **`WebApplicationFactory` + in-memory SQLite**, with the real cookie login. Two packages, test project only (dev rule 14) |
 
 ## What ESCO gives us (checked against the live API, v1.2.0)
 - **13,939 skills** in total.
@@ -31,7 +37,7 @@ Skills are the core of the matching system. A flat list of skill names only supp
 
 ## Key design choices
 1. **Import the full ESCO catalogue** (all skills, groups, hierarchy, relations, occupations), not a subset.
-2. **Separate sync state from curation:** `IsActive` = still exists in ESCO (importer); `IsEnabled` = visible in our app (devs). Only enabled skills appear in autocomplete.
+2. **Separate sync state from curation:** `IsActive` = still exists in ESCO (importer); `IsEnabled` = visible in our app (devs). Only enabled and active skills appear in autocomplete; matching uses existing user and project skills regardless (decision 11).
 3. **`EscoUri` nullable** with a filtered unique index, so EhB-specific skills fit in.
 4. **No unique index on `Name`.** ESCO doesn't guarantee unique labels; `EscoUri` is the identity, `Name` gets a normal index. `Name` length 256.
 5. **`Category` is dropped**; the hierarchy replaces it (check the frontend for usages first).
@@ -46,12 +52,13 @@ Current reality: one backend project, `ehb-connect.Server`, holding models, `App
 | `ehb-connect.Matching.Tests` | xUnit (new) | Matcher tests on a hand-built skill graph | Matching |
 | `ehb-connect.Esco` | Class library (new) | ESCO download (retry, cache), parsing, dedup and the sync plan. Pure C#: no EF, no ASP.NET, no NuGet packages | nothing |
 | `ehb-connect.Esco.Tests` | xUnit (new) | Importer tests on recorded ESCO responses and hand-built items; no network, no database | Esco |
+| `ehb-connect.Server.Tests` | xUnit (new) | Skills API: graph loading and caching, matching rules, and the endpoints on the real app with an in-memory SQLite database | Server |
 
 - **Importer** runs as an admin-only CLI mode of Server (`dotnet run --project ehb-connect.Server -- import-esco`), never on app startup and not an endpoint. No separate console project, because it would have to reference the web project. The logic lives in `ehb-connect.Esco`, so it's tested without a database.
 - **Later (optional):** extract `ehb-connect.Data` (models + DbContext) once the team agrees. Then the importer can become its own console app.
 
 ### Rules
-- **The matcher never queries the database.** Server loads the skill graph, maps it to the matcher's own types, and caches it in memory; refresh after an import or a curation change.
+- **The matcher never queries the database.** Server loads the skill graph, maps it to the matcher's own types, and caches it in memory. It's rebuilt after an import (decision 12); a curation change needs no rebuild.
 - The matcher sits behind `IMatchingService`, so the scoring strategy can be replaced without touching controllers.
 - Matcher input: skill graph + the student's confirmed Offered skills (with levels) + the project's skills (required, min level, weight). Output: a score plus an explanation per project skill.
 - Scoring weights and penalties live in one options object, easy to tune.
@@ -65,7 +72,7 @@ The matcher needs the skill graph and user data, so a separate service would mea
 | Table | Columns | Purpose |
 |---|---|---|
 | `Skill` | SkillId, EscoUri?, Name (256), NameNl?, Description?, Kind (Skill / Group), EscoSkillType (skill / knowledge), ReuseLevel?, Source (Esco / EhB), IsActive, IsEnabled, LastSyncedAt | Skills **and** skill groups in one table, so the hierarchy is one tree |
-| `SkillLabel` | SkillId, Label, Language, IsPreferred | Synonyms for search ("MSSQL" finds "SQL Server") |
+| `SkillLabel` | SkillId, Label, Language, IsPreferred | Synonyms for search ("MS SQL" finds "SQL Server" through the label "MS SQL Server") |
 | `SkillHierarchy` | ParentSkillId, ChildSkillId, Type (BroaderSkill / BroaderGroup) | The tree. A skill can have more than one parent |
 | `SkillRelation` | FromSkillId, ToSkillId, Type (Essential / Optional) | Skill-to-skill dependencies |
 | `Occupation` | OccupationId, EscoUri, Name, NameNl, IsActive, LastSyncedAt | ESCO roles. Deactivated, never deleted (decision 8) |
@@ -109,14 +116,14 @@ For each skill a project asks for, find the best match among the student's confi
 - Later: use LookingFor (students who want to learn a skill a project offers), co-occurrence from `OccupationSkill`, or embeddings, without schema changes.
 
 ## Curation
-- Default: everything imported with `IsEnabled = false`. The importer never changes `IsEnabled`; a skill that leaves ESCO keeps it but gets `IsActive = false`, so "visible" means `IsEnabled AND IsActive`.
+- Default: everything imported with `IsEnabled = false`. The importer never changes `IsEnabled`; a skill that leaves ESCO keeps it but gets `IsActive = false`, so "pickable" (search) means `IsEnabled AND IsActive`. Matching ignores both flags (decision 11).
 - First enabled set: ESCO *Digital* collection + transversal skills + skills found in the ECTS mapping.
-- Devs adjust later (admin endpoint or seed script). Admin and match endpoints get role checks per the security rulebook.
+- Admins adjust it with the curation endpoints, by id or by collection (see Skills API). Every endpoint has role checks per the security rulebook.
 
 ## Build order
 1. **PR 1:** data model (entities + configuration in Server) + `ehb-connect.Matching` + tests. No migrations, no network.
 2. **PR 2:** importer (`ehb-connect.Esco` + `import-esco` command). ESCO paging and rate limits checked against the live API on 2026-12-13, see ESCO importer.
-3. **PR 3:** API: load and cache the graph, expose match and curation endpoints.
+3. **PR 3:** API: load and cache the graph, expose search, match and curation endpoints. See Skills API.
 4. Baseline migration once the team agrees on the model.
 5. EhB layer: once the ECTS data arrives.
 
@@ -178,4 +185,71 @@ Not unit-tested: the EF part (`EscoDatabaseSync`), because that would need a dat
 - Second import: nothing planned, nothing written.
 - After simulated drift (enabled skill, changed name, deactivated skill back in ESCO, skill and occupation gone from ESCO, deleted label, stray link and collection, an EhB skill under an ESCO group): the plan was exactly those changes. `IsEnabled` stayed as set, the gone items were deactivated and kept, and the EhB skill, its link and its label were untouched.
 
-**For PR 3:** a skill that left ESCO can still have `IsEnabled = true`. Autocomplete and matching must filter on `IsEnabled AND IsActive`.
+**For PR 3:** a skill that left ESCO can still have `IsEnabled = true`. Autocomplete filters on `IsEnabled AND IsActive`. *Corrected in PR 3:* matching does **not** filter; it uses existing user and project skills as they are (decision 11).
+
+## Skills API (PR 3)
+
+*How to call these endpoints and use the services: [skills-developer-guide.md](skills-developer-guide.md).*
+
+### Endpoints
+| Method and path | Who | What |
+|---|---|---|
+| `GET /api/skills/search?q=&take=` | any logged-in user | Autocomplete. Searches `Name`, `NameNl` and all en/nl labels. Only `IsEnabled AND IsActive` skills, never groups. Order: exact name, name starts with, a label starts with, contains; shorter names first. `q` 2–100 characters (after trimming), `take` 1–20 (default 10) |
+| `GET /api/projects/{id}/match` | any logged-in user | Your own score for a project, with the per-skill explanation. User id from the session |
+| `GET /api/projects/{id}/candidates?take=` | project owner(s), admins | Students ranked by score (ties: fewest missing required skills, then user id). Score-0 students are left out. `take` 1–50 (default 20) |
+| `GET /api/projects/{id}/candidates/{userId}` | project owner(s), admins | One student against the project, also when the score is 0 |
+| `PUT /api/admin/skills/enabled` | admins | `{ "skillIds": [..], "isEnabled": true }`, 1–1,000 ids. One `UPDATE`; groups ignored; unknown ids counted |
+| `PUT /api/admin/skills/collections/enabled` | admins | `{ "collection": "Digital", "isEnabled": true }`. Unknown collection: 404 |
+
+"Project owner(s)" means `Project.OwnerId`, or a `ProjectMember` with `MemberRole.Owner`. Curation answers `{ requested, updated, unchanged, notFound, groupsIgnored }` and logs the admin's user id and the counts (R17).
+
+### Authorization per endpoint and role (draft for ASVS 8.1.1)
+| Endpoint | Anonymous | Student | Project owner | Admin |
+|---|---|---|---|---|
+| Search | 401 | ✓ | ✓ | ✓ |
+| Own match | 401 | ✓ (own only) | ✓ (own only) | ✓ (own only) |
+| Candidates, one candidate | 401 | 403 | ✓ (own projects) | ✓ |
+| Curation | 401 | 403 | 403 | ✓ |
+
+- **Admin policy** (`Policies.Admin`, ASVS 8.2.1): reads `User.Role` from the database on every request (same source of truth as `UserController`), so a role change applies at once. It also refuses a **locked-out** admin: deactivation sets a lockout, but the cookie stays valid until it expires (ASVS 7.4.2 not met yet).
+- **Who is never matched** (SAT 3, R10): hidden profiles (`IsVisible = false`), locked-out (deactivated) accounts, and non-students. Asking for one of them directly answers the same 404 as a user that doesn't exist. The project's owner and members aren't ranked (they're on the team already). Only **confirmed Offered** skills count.
+- **Responses** carry public profile fields only (`PublicProfileDto`, no e-mail, R10 / SAT 5) and skill ids and names.
+
+### Match response (example from the local check, fictitious student)
+```json
+{
+  "projectId": 1,
+  "student": { "id": "…", "firstName": "Jonas", "lastName": "Test", "campus": "Kaai", "programme": "Toegepaste Informatica", "availability": "2 days a week", "profileUpdatedAt": "…" },
+  "score": 0.46,
+  "missingRequiredCount": 0,
+  "skills": [
+    { "projectSkill": { "skillId": 13576, "name": "PostgreSQL" }, "isRequired": true, "minLevel": 3,
+      "kind": "Sibling", "score": 0.5, "relationScore": 0.5, "levelFactor": 1,
+      "matchedBy": { "skillId": 5978, "name": "MySQL" }, "via": { "skillId": 5340, "name": "database management systems" },
+      "explanation": "Matched via MySQL → database management systems ← PostgreSQL: both are kinds of database management systems." }
+  ]
+}
+```
+`kind`: Exact, ParentChild, Sibling, EssentialRelation, SameGroup or None. Scores are rounded to 3 decimals; ranking uses the unrounded values.
+
+### The cached skill graph
+- **Load** (`EfSkillGraphSource`): **all** skills (groups, disabled and inactive ones too), the hierarchy and the relations; id, name and kind only. The full ESCO catalogue (14,579 nodes, 20,822 hierarchy links, 5,817 relations) loads in about 0.25 s.
+- **Map** (`SkillGraphMapper`, pure): rows → the matcher's `SkillGraph`. A link to an id that wasn't loaded (an import committing during the load) is dropped and counted, not fatal; the next check reloads.
+- **Cache** (`SkillGraphCache`, singleton): built on first use, shared by all requests (it's read-only, so no locks for readers), swapped in one step on a rebuild. At most once per `SkillGraph:CheckInterval` (default 1 minute), one request reads the **stamp**: skill count, highest skill id, newest `LastSyncedAt`, hierarchy and relation counts. Every real import sets `LastSyncedAt` on all active ESCO skills, so an import changes the stamp. A failed check or rebuild keeps the old graph and retries after the interval.
+- **Not noticed by the stamp:** an edit by hand in SQL that changes a name or moves a link without changing a count. Restart the app after such an edit (or wait for the next import).
+- **Curation needs no rebuild:** `IsEnabled` isn't in the graph; search reads it from the database.
+- **Configuration** (both optional, validated at startup): `SkillGraph:CheckInterval`, and `Matching:*` for the matcher's scores and weights (`MatchingOptions`).
+
+### Tested (`ehb-connect.Server.Tests`, 100 tests)
+- **Unit:** the mapper, the cache (interval, stamp, rebuild, failure, invalidate, one load for concurrent requests), ranking order, the lockout rule, response mapping, LIKE escaping.
+- **Loader** on SQLite: groups, disabled and inactive skills are loaded; the stamp changes on an import-like update and on new rows, not on curation.
+- **Endpoints** on the real app (`WebApplicationFactory`, real cookie login, in-memory SQLite): every row of the authorization table, the never-matched rules (SAT 3), no e-mail in responses (SAT 5), the role and lockout checks per request, wildcard input matched literally and invalid input answered with a controlled 400 (SAT 12, 13), and what curation changes.
+- SQLite is not SQL Server, so the tests stick to ASCII text. Checked by hand on 2026-12-13 on a scratch LocalDB database (EnsureCreated + offline import + fictitious users): all endpoints, the generated SQL (parameterized LIKE with `ESCAPE`), search 25–40 ms, a ranking 13 ms with the graph cached, enabling the Digital collection (1,284 skills) 0.18 s, and an import by the CLI picked up by the running app within a minute.
+
+### Open points
+- **Antiforgery** (decision 0001 card, ASVS 3.5.1, R08) isn't in place yet, so the curation `PUT`s aren't protected by a token. They're covered once the card switches it on for all state-changing endpoints.
+- **No projects or user-skills endpoints yet:** until they exist, matching can only be tried with seeded data.
+- A JSON body of the wrong type gets a 400 whose message names a .NET type (framework default `AllowInputFormatterExceptionMessages`, all endpoints). No stack trace, but Tom decides whether to switch it off.
+- `UserController` still has its own `IsAdminAsync`; it could move to the Admin policy.
+- A ranking scores all eligible students in memory: fine for a few thousand students; pre-filter in SQL if that grows a lot. No rate limiting on these endpoints yet (R15).
+- Explanations are English only.

@@ -53,14 +53,10 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      # BuildProjectReferences=false (below) skips the Angular project reference, which the
-      # frontend job already builds, but it skips the ESCO library too: build that one first.
-      - name: Build ESCO library
-        run: dotnet build ehb-connect.Esco/ehb-connect.Esco.csproj -c Release
-
-      # Builds only the API.
+      # Builds the API and the C# libraries it references (Matching, Esco).
+      # SkipClientBuild=true drops only the Angular project reference: the frontend job builds that one.
       - name: Build
-        run: dotnet build ehb-connect.Server/ehb-connect.Server.csproj -c Release -p:BuildProjectReferences=false
+        run: dotnet build ehb-connect.Server/ehb-connect.Server.csproj -c Release -p:SkipClientBuild=true
 
       # Unit tests of the matcher (pure library, no database needed).
       - name: Tests
@@ -69,3 +65,8 @@ jobs:
       # Unit tests of the ESCO importer (recorded responses, no network or database needed).
       - name: ESCO importer tests
         run: dotnet test ehb-connect.Esco.Tests/ehb-connect.Esco.Tests.csproj -c Release
+
+      # Skills API: graph loading/caching unit tests, and endpoint tests on the real app with an
+      # in-memory SQLite database (no SQL Server needed). Same SkipClientBuild switch as the build.
+      - name: Skills API tests
+        run: dotnet test ehb-connect.Server.Tests/ehb-connect.Server.Tests.csproj -c Release -p:SkipClientBuild=true
