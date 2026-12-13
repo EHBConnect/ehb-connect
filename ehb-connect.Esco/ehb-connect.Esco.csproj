@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ESCO download, parsing and sync planning. Pure C#: no EF, no ASP.NET, no NuGet packages
+       (HttpClient, System.Text.Json and GZip are part of .NET). Server applies the plan with EF.
+       See docs/features/skills-model-design.md. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ehb_connect.Esco</RootNamespace>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

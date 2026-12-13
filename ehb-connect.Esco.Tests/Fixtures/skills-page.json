@@ -1,0 +1,461 @@
+{
+  "count": 3,
+  "language": "en",
+  "offset": 0,
+  "total": 3,
+  "_links": {
+    "self": {
+      "href": "https://ec.europa.eu/esco/api/resource/skill?isInScheme=http://data.europa.eu/esco/concept-scheme/member-skills&language=en&selectedVersion=v1.2.0&offset=0&limit=100"
+    }
+  },
+  "_embedded": {
+    "http://data.europa.eu/esco/skill/b0096dc5-2e2d-4bc1-8172-05bf486c3968": {
+      "className": "Skill",
+      "classId": "http://data.europa.eu/esco/model#Skill",
+      "uri": "http://data.europa.eu/esco/skill/b0096dc5-2e2d-4bc1-8172-05bf486c3968",
+      "title": "design application interfaces",
+      "preferredLabel": {
+        "en": "design application interfaces",
+        "nl": "toepassingsinterfaces ontwerpen",
+        "de": "Anwendungsschnittstellen entwerfen"
+      },
+      "alternativeLabel": {
+        "en": [
+          "design API"
+        ],
+        "nl": [
+          "bediening van toepassingsinterfaces testen",
+          "applicatie-interfaces ontwerpen",
+          "toepassingsinterfaces programmeren",
+          "API ontwerpen"
+        ],
+        "de": [
+          "Anwendungsschnittstelle entwerfen",
+          "API entwerfen",
+          "Schnittstellen zur Anwendungsprogrammierung entwerfen",
+          "Anwendungsschnittstellen entwickeln"
+        ]
+      },
+      "description": {
+        "en": {
+          "literal": "Create and program application interfaces, their operations, inputs and outputs and underlying types.",
+          "mimetype": "plain/text"
+        },
+        "nl": {
+          "literal": "Toepassingsinterfaces, hun bewerkingen, inputs en outputs en onderliggende types creëren en programmeren.",
+          "mimetype": "plain/text"
+        },
+        "de": {
+          "literal": "Erstellen und Programmieren von Anwendungsschnittstellen unter Einbeziehung ihrer Funktionsweise, ihrer Inputs und Outputs sowie der zugrunde liegenden Typen.",
+          "mimetype": "plain/text"
+        }
+      },
+      "status": "released",
+      "_links": {
+        "self": {
+          "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/b0096dc5-2e2d-4bc1-8172-05bf486c3968&language=en",
+          "uri": "http://data.europa.eu/esco/skill/b0096dc5-2e2d-4bc1-8172-05bf486c3968",
+          "title": "design application interfaces"
+        },
+        "isTopConceptInScheme": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/member-skills&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/member-skills",
+            "title": "ESCO member skills"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/6c930acd-c104-4ece-acf7-f44fd7333036&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/6c930acd-c104-4ece-acf7-f44fd7333036",
+            "title": "Digital"
+          }
+        ],
+        "isInScheme": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/member-skills&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/member-skills",
+            "title": "ESCO member skills"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/6c930acd-c104-4ece-acf7-f44fd7333036&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/6c930acd-c104-4ece-acf7-f44fd7333036",
+            "title": "Digital"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/skills&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/skills",
+            "title": "ESCO skills"
+          }
+        ],
+        "hasSkillType": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill-type/skill&language=en",
+            "uri": "http://data.europa.eu/esco/skill-type/skill",
+            "title": "skill"
+          }
+        ],
+        "hasReuseLevel": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill-reuse-level/sector-specific&language=en",
+            "uri": "http://data.europa.eu/esco/skill-reuse-level/sector-specific",
+            "title": "sector specific skills and competences"
+          }
+        ],
+        "broaderHierarchyConcept": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill/b590d4e5-7c62-4b4a-abc2-c270b482e0ce&language=en",
+            "uri": "http://data.europa.eu/esco/skill/b590d4e5-7c62-4b4a-abc2-c270b482e0ce",
+            "title": "designing ict systems or applications"
+          }
+        ],
+        "narrowerSkill": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/0a30e5a8-60a8-4fda-9f89-8e9cee38da5a&language=en",
+            "uri": "http://data.europa.eu/esco/skill/0a30e5a8-60a8-4fda-9f89-8e9cee38da5a",
+            "title": "use interface description language"
+          }
+        ],
+        "hasEssentialSkill": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/7364cc39-b9c0-449f-9416-57723e2fd9c4&language=en",
+            "uri": "http://data.europa.eu/esco/skill/7364cc39-b9c0-449f-9416-57723e2fd9c4",
+            "title": "use methodologies for user-centered design"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/b8c01891-e3df-4a4b-948d-95b45e1788f5&language=en",
+            "uri": "http://data.europa.eu/esco/skill/b8c01891-e3df-4a4b-948d-95b45e1788f5",
+            "title": "mobile device software frameworks"
+          }
+        ],
+        "hasOptionalSkill": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/23b45aa6-a479-486d-9e6f-062cbab7c68a&language=en",
+            "uri": "http://data.europa.eu/esco/skill/23b45aa6-a479-486d-9e6f-062cbab7c68a",
+            "title": "interfacing techniques"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/95ee5e38-5c1e-4cd2-a21d-6921390025a9&language=en",
+            "uri": "http://data.europa.eu/esco/skill/95ee5e38-5c1e-4cd2-a21d-6921390025a9",
+            "title": "usability engineering"
+          }
+        ],
+        "isEssentialForOccupation": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/716df735-77eb-47c8-8c06-d86e46903989&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/716df735-77eb-47c8-8c06-d86e46903989",
+            "title": "smart home engineer"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/bb6198c4-1d3e-40b9-9cc4-ad2dd9d7c74b&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/bb6198c4-1d3e-40b9-9cc4-ad2dd9d7c74b",
+            "title": "industrial mobile devices software developer"
+          }
+        ],
+        "isOptionalForOccupation": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/3d190639-90f8-4402-b1b3-a104a17e0d67&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/3d190639-90f8-4402-b1b3-a104a17e0d67",
+            "title": "database integrator"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/812c217d-32b7-4f6a-9faf-993d3577ac7f&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/812c217d-32b7-4f6a-9faf-993d3577ac7f",
+            "title": "knowledge engineer"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/35553663-deab-4d9a-bf22-15c1625d28e8&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/35553663-deab-4d9a-bf22-15c1625d28e8",
+            "title": "artificial intelligence engineer"
+          }
+        ]
+      }
+    },
+    "http://data.europa.eu/esco/skill/f5084a43-42c9-4bbb-b47c-b3029cf8381d": {
+      "className": "Skill",
+      "classId": "http://data.europa.eu/esco/model#Skill",
+      "uri": "http://data.europa.eu/esco/skill/f5084a43-42c9-4bbb-b47c-b3029cf8381d",
+      "title": "machine tools",
+      "preferredLabel": {
+        "en": "machine tools",
+        "nl": "werktuigmachines",
+        "de": "Werkzeugmaschinen"
+      },
+      "alternativeLabel": {
+        "en": [
+          "machine accessories",
+          "machine equipment",
+          "machine tool",
+          "machinery tool"
+        ],
+        "nl": [
+          "bewerkingsmachines",
+          "machinegereedschappen",
+          "gereedschapswerktuigen"
+        ]
+      },
+      "description": {
+        "en": {
+          "literal": "The offered machine tools and products, their functionalities, properties and legal and regulatory requirements.",
+          "mimetype": "plain/text"
+        },
+        "nl": {
+          "literal": "De aangeboden werktuigmachines en machineproducten, hun functionaliteiten, eigenschappen en wettelijke en regelgevende vereisten.",
+          "mimetype": "plain/text"
+        },
+        "de": {
+          "literal": "Die angebotenen Werkzeugmaschinen und Erzeugnisse, ihre Funktionen, Eigenschaften sowie die rechtlichen und regulatorischen Auflagen.",
+          "mimetype": "plain/text"
+        }
+      },
+      "status": "released",
+      "_links": {
+        "self": {
+          "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/f5084a43-42c9-4bbb-b47c-b3029cf8381d&language=en",
+          "uri": "http://data.europa.eu/esco/skill/f5084a43-42c9-4bbb-b47c-b3029cf8381d",
+          "title": "machine tools"
+        },
+        "isInScheme": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/member-skills&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/member-skills",
+            "title": "ESCO member skills"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/skills&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/skills",
+            "title": "ESCO skills"
+          }
+        ],
+        "hasSkillType": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill-type/knowledge&language=en",
+            "uri": "http://data.europa.eu/esco/skill-type/knowledge",
+            "title": "knowledge"
+          }
+        ],
+        "hasReuseLevel": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill-reuse-level/sector-specific&language=en",
+            "uri": "http://data.europa.eu/esco/skill-reuse-level/sector-specific",
+            "title": "sector specific skills and competences"
+          }
+        ],
+        "broaderHierarchyConcept": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/isced-f/0715&language=en",
+            "uri": "http://data.europa.eu/esco/isced-f/0715",
+            "title": "mechanics and metal trades"
+          }
+        ],
+        "broaderSkill": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/d6d3fee7-47e2-47f4-a0ec-6c75f28c6abd&language=en",
+            "uri": "http://data.europa.eu/esco/skill/d6d3fee7-47e2-47f4-a0ec-6c75f28c6abd",
+            "title": "product comprehension"
+          }
+        ],
+        "isEssentialForOccupation": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/418f3a43-a6b2-4101-aaa0-832fe7d82885&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/418f3a43-a6b2-4101-aaa0-832fe7d82885",
+            "title": "metal additive manufacturing operator"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/bbba890e-ecae-43ba-9c5b-a65baa318f15&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/bbba890e-ecae-43ba-9c5b-a65baa318f15",
+            "title": "import export manager in machine tools"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/77a05858-f682-4648-baa5-9b86deeffbc1&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/77a05858-f682-4648-baa5-9b86deeffbc1",
+            "title": "wooden furniture machine operator"
+          }
+        ],
+        "isOptionalForOccupation": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/61b859ed-24d8-48cf-9c1b-67d7a6c62bb5&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/61b859ed-24d8-48cf-9c1b-67d7a6c62bb5",
+            "title": "import export specialist"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/b87a7a27-ee74-4e5e-b274-84a3cab27bf4&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/b87a7a27-ee74-4e5e-b274-84a3cab27bf4",
+            "title": "import export manager"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/835d118e-11db-4b11-b055-d78bfe426cac&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/835d118e-11db-4b11-b055-d78bfe426cac",
+            "title": "tool grinder"
+          }
+        ],
+        "isOptionalForSkill": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/1f5148bb-1eb0-473d-a312-50e4ed24159f&language=en",
+            "uri": "http://data.europa.eu/esco/skill/1f5148bb-1eb0-473d-a312-50e4ed24159f",
+            "title": "supply machine with appropriate tools"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/553e47b3-43d8-447f-b48b-501fd7355aa4&language=en",
+            "uri": "http://data.europa.eu/esco/skill/553e47b3-43d8-447f-b48b-501fd7355aa4",
+            "title": "use tools for castings repair"
+          }
+        ]
+      }
+    },
+    "http://data.europa.eu/esco/skill/2164e860-7f20-48bc-b98c-5d9f8a561550": {
+      "className": "Skill",
+      "classId": "http://data.europa.eu/esco/model#Skill",
+      "uri": "http://data.europa.eu/esco/skill/2164e860-7f20-48bc-b98c-5d9f8a561550",
+      "title": "design computer network",
+      "preferredLabel": {
+        "en": "design computer network",
+        "nl": "computernetwerk ontwerpen",
+        "de": "Computernetzwerk konzipieren"
+      },
+      "alternativeLabel": {
+        "nl": [
+          "computernetwerk designen",
+          "computernetwerk ontwikkelen",
+          "computernetwerken ontwerpen",
+          "ontwerp van een computernetwerk uitwerken"
+        ]
+      },
+      "description": {
+        "en": {
+          "literal": "Develop and plan ICT networks, such as wide area network and local area network, that connect computers using cable or wireless connections and allow them to exchange data and assess their capacity requirements.",
+          "mimetype": "plain/text"
+        },
+        "nl": {
+          "literal": "ICT-netwerken ontwikkelen en plannen, zoals een ‘wide area netwerk’ en een lokaal netwerk, die computers met behulp van kabel- of draadloze verbindingen met elkaar verbinden en ze in staat stellen gegevens uit te wisselen, en hun capaciteitsvereisten beoordelen.",
+          "mimetype": "plain/text"
+        },
+        "de": {
+          "literal": "IKT-Netzwerke, wie zum Beispiel Wide-Area- und Local-Area-Netzwerke entwickeln und planen, die Computer über Kabel oder drahtlose Verbindungen verbinden und es ihnen ermöglichen, Daten auszutauschen, und die Kapazitätsanforderungen bewerten.",
+          "mimetype": "plain/text"
+        }
+      },
+      "status": "released",
+      "_links": {
+        "self": {
+          "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/2164e860-7f20-48bc-b98c-5d9f8a561550&language=en",
+          "uri": "http://data.europa.eu/esco/skill/2164e860-7f20-48bc-b98c-5d9f8a561550",
+          "title": "design computer network"
+        },
+        "isTopConceptInScheme": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/6c930acd-c104-4ece-acf7-f44fd7333036&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/6c930acd-c104-4ece-acf7-f44fd7333036",
+            "title": "Digital"
+          }
+        ],
+        "isInScheme": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/6c930acd-c104-4ece-acf7-f44fd7333036&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/6c930acd-c104-4ece-acf7-f44fd7333036",
+            "title": "Digital"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/member-skills&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/member-skills",
+            "title": "ESCO member skills"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/skills&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/skills",
+            "title": "ESCO skills"
+          }
+        ],
+        "hasSkillType": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill-type/skill&language=en",
+            "uri": "http://data.europa.eu/esco/skill-type/skill",
+            "title": "skill"
+          }
+        ],
+        "hasReuseLevel": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill-reuse-level/sector-specific&language=en",
+            "uri": "http://data.europa.eu/esco/skill-reuse-level/sector-specific",
+            "title": "sector specific skills and competences"
+          }
+        ],
+        "broaderHierarchyConcept": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/concept?uri=http://data.europa.eu/esco/skill/b590d4e5-7c62-4b4a-abc2-c270b482e0ce&language=en",
+            "uri": "http://data.europa.eu/esco/skill/b590d4e5-7c62-4b4a-abc2-c270b482e0ce",
+            "title": "designing ict systems or applications"
+          }
+        ],
+        "broaderSkill": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/a47d194d-0ffd-4aaa-b695-fbbe0255000e&language=en",
+            "uri": "http://data.europa.eu/esco/skill/a47d194d-0ffd-4aaa-b695-fbbe0255000e",
+            "title": "design information system"
+          }
+        ],
+        "hasEssentialSkill": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/d6e3395b-5ab6-4fba-969a-3df634e904c5&language=en",
+            "uri": "http://data.europa.eu/esco/skill/d6e3395b-5ab6-4fba-969a-3df634e904c5",
+            "title": "ICT network cable limitations"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/0ab03c6c-281b-48f4-83e0-10eeb27a1bae&language=en",
+            "uri": "http://data.europa.eu/esco/skill/0ab03c6c-281b-48f4-83e0-10eeb27a1bae",
+            "title": "network management system tools"
+          }
+        ],
+        "hasOptionalSkill": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/0da6cab1-0ee9-4391-a299-f71fbf21db56&language=en",
+            "uri": "http://data.europa.eu/esco/skill/0da6cab1-0ee9-4391-a299-f71fbf21db56",
+            "title": "ICT network routing"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/f6424ebb-8401-446b-9f7e-10d7c854da02&language=en",
+            "uri": "http://data.europa.eu/esco/skill/f6424ebb-8401-446b-9f7e-10d7c854da02",
+            "title": "ICT network simulation"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/7814e88f-c133-4c3b-b27f-857afa145d42&language=en",
+            "uri": "http://data.europa.eu/esco/skill/7814e88f-c133-4c3b-b27f-857afa145d42",
+            "title": "ICT security legislation"
+          }
+        ],
+        "isEssentialForOccupation": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/e0b544dd-b621-4126-a55e-054af25c6ea0&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/e0b544dd-b621-4126-a55e-054af25c6ea0",
+            "title": "ICT network architect"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/02eb0ae6-ecdd-4602-9c8e-60ffe6dbe1e2&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/02eb0ae6-ecdd-4602-9c8e-60ffe6dbe1e2",
+            "title": "telecommunications engineer"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/cf2b03cd-feb7-4f47-90f6-ff1ed6016d3d&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/cf2b03cd-feb7-4f47-90f6-ff1ed6016d3d",
+            "title": "ICT network engineer"
+          }
+        ],
+        "isOptionalForOccupation": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/07e60525-1aad-4099-aaf3-2c7014c92212&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/07e60525-1aad-4099-aaf3-2c7014c92212",
+            "title": "integration engineer"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/0c448a27-10ec-43ba-b880-d9938bade424&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/0c448a27-10ec-43ba-b880-d9938bade424",
+            "title": "digital forensics expert"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/c90e5009-37f2-4dcd-aea2-362fc817bc98&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/c90e5009-37f2-4dcd-aea2-362fc817bc98",
+            "title": "ICT environmental manager"
+          }
+        ]
+      }
+    }
+  }
+}

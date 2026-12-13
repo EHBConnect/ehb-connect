@@ -1,10 +1,23 @@
 using ehb_connect.Server.Data;
+using ehb_connect.Server.Esco;
 using ehb_connect.Server.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// ESCO importer: an admin command-line mode (`-- import-esco`), never run on startup and not an
+// endpoint (docs/features/skills-model-design.md). EF logs every SQL batch at Information level,
+// which would drown the importer's own output. The importer also gets EF's "savepoints are disabled
+// because of MARS" warning on every SaveChanges; that's expected: it never retries inside its
+// transaction, a failure rolls the whole transaction back.
+var runEscoImport = EscoImportCommand.IsRequested(args);
+if (runEscoImport)
+{
+    builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
+    builder.Logging.AddFilter("Microsoft.EntityFrameworkCore.Database.Transaction", LogLevel.Error);
+}
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -68,6 +81,13 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// The importer runs and exits here: the web server, and with it every endpoint, never starts.
+if (runEscoImport)
+{
+    Environment.ExitCode = await EscoImportCommand.RunAsync(app.Services, args);
+    return;
+}
 
 if (!app.Environment.IsDevelopment())
 {

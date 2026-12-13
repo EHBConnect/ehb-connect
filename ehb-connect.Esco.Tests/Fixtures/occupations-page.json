@@ -1,0 +1,120 @@
+{
+  "count": 1,
+  "language": "en",
+  "offset": 0,
+  "total": 1,
+  "_links": {
+    "self": {
+      "href": "https://ec.europa.eu/esco/api/resource/occupation?isInScheme=http://data.europa.eu/esco/concept-scheme/member-occupations&language=en&selectedVersion=v1.2.0&offset=0&limit=100"
+    }
+  },
+  "_embedded": {
+    "http://data.europa.eu/esco/occupation/a273ec4c-96fd-48e5-9343-695a6bd08512": {
+      "className": "Occupation",
+      "classId": "http://data.europa.eu/esco/model#Occupation",
+      "uri": "http://data.europa.eu/esco/occupation/a273ec4c-96fd-48e5-9343-695a6bd08512",
+      "title": "weaving textile technician",
+      "preferredLabel": {
+        "en": "weaving textile technician",
+        "nl": "textieltechnicus weverij",
+        "de": "Webvorbereiter/Webvorbereiterin"
+      },
+      "alternativeLabel": {
+        "en": [
+          "weaving textile supervisor",
+          "lace weaving technician",
+          "weaving loom operator",
+          "rope weaving machine operator"
+        ],
+        "nl": [
+          "operator scheermachine (weverij)",
+          "operator jacquardmachine",
+          "operator warpmachine",
+          "textieltechnica weverij"
+        ],
+        "de": [
+          "Webereimaschinenvorrichterin",
+          "Aufbäumerin",
+          "Bäumer",
+          "Webmaschineneinrichterin"
+        ]
+      },
+      "description": {
+        "en": {
+          "literal": "Weaving textile technicians perform operations related to setting up weaving processes.",
+          "mimetype": "plain/text"
+        },
+        "nl": {
+          "literal": "Textieltechnici weverij verrichten werkzaamheden die verband houden met het configureren van weefprocessen.",
+          "mimetype": "plain/text"
+        },
+        "de": {
+          "literal": "Webvorbereiter führen Vorgänge zum Aufbau von Webprozessen aus.",
+          "mimetype": "plain/text"
+        }
+      },
+      "code": "8152.3.3",
+      "status": "released",
+      "_links": {
+        "self": {
+          "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/a273ec4c-96fd-48e5-9343-695a6bd08512&language=en",
+          "uri": "http://data.europa.eu/esco/occupation/a273ec4c-96fd-48e5-9343-695a6bd08512",
+          "title": "weaving textile technician"
+        },
+        "isInScheme": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/member-occupations&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/member-occupations",
+            "title": "ESCO member occupations"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/taxonomy?uri=http://data.europa.eu/esco/concept-scheme/occupations&language=en",
+            "uri": "http://data.europa.eu/esco/concept-scheme/occupations",
+            "title": "ESCO Occupations"
+          }
+        ],
+        "broaderOccupation": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/occupation?uri=http://data.europa.eu/esco/occupation/939e05ea-2589-4e3c-a501-eea2bdd6864a&language=en",
+            "uri": "http://data.europa.eu/esco/occupation/939e05ea-2589-4e3c-a501-eea2bdd6864a",
+            "title": "weaving machine operator"
+          }
+        ],
+        "hasEssentialSkill": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/b4e4bee5-439e-4b2e-909a-50be1979b5ec&language=en",
+            "uri": "http://data.europa.eu/esco/skill/b4e4bee5-439e-4b2e-909a-50be1979b5ec",
+            "title": "use weaving machine technologies"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/434e926b-89bb-4720-a5c6-65ddb8e733b5&language=en",
+            "uri": "http://data.europa.eu/esco/skill/434e926b-89bb-4720-a5c6-65ddb8e733b5",
+            "title": "measure yarn count"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/cdfb75ab-adc3-4143-a453-b91949dcfa1f&language=en",
+            "uri": "http://data.europa.eu/esco/skill/cdfb75ab-adc3-4143-a453-b91949dcfa1f",
+            "title": "draw sketches to develop textile articles using softwares"
+          }
+        ],
+        "hasOptionalSkill": [
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/c8121c66-b2fa-4880-90c7-56d314dcf7b0&language=en",
+            "uri": "http://data.europa.eu/esco/skill/c8121c66-b2fa-4880-90c7-56d314dcf7b0",
+            "title": "use warp preparation technologies"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/972c02fd-7e74-4351-8156-c258c4a79383&language=en",
+            "uri": "http://data.europa.eu/esco/skill/972c02fd-7e74-4351-8156-c258c4a79383",
+            "title": "process man-made fibres"
+          },
+          {
+            "href": "https://ec.europa.eu/esco/api/resource/skill?uri=http://data.europa.eu/esco/skill/7cc80984-8c8a-4e03-8fda-b76b4198d1f0&language=en",
+            "uri": "http://data.europa.eu/esco/skill/7cc80984-8c8a-4e03-8fda-b76b4198d1f0",
+            "title": "textile technologies"
+          }
+        ]
+      }
+    }
+  }
+}
