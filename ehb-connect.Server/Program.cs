@@ -1,3 +1,4 @@
+using ehb_connect.Server.Authorization;
 using ehb_connect.Server.Data;
 using ehb_connect.Server.Esco;
 using ehb_connect.Server.Models;
@@ -71,7 +72,14 @@ builder.Services.AddAuthorization(options =>
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
+
+    // ASVS 8.2.1 / R05: separate admin policy, [Authorize(Policy = Policies.Admin)]
+    options.AddPolicy(Policies.Admin, policy => policy
+        .RequireAuthenticatedUser()
+        .AddRequirements(new AdminRequirement()));
 });
+// Scoped: the handler reads the user's role from the database through UserManager.
+builder.Services.AddScoped<IAuthorizationHandler, AdminRequirementHandler>();
 
 // R14 / SAT 13: generic error responses (ProblemDetails), no stack traces
 builder.Services.AddProblemDetails();
