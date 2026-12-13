@@ -65,3 +65,8 @@ jobs:
       # Unit tests of the ESCO importer (recorded responses, no network or database needed).
       - name: ESCO importer tests
         run: dotnet test ehb-connect.Esco.Tests/ehb-connect.Esco.Tests.csproj -c Release
+
+      # Skills API: graph loading/caching unit tests, and endpoint tests on the real app with an
+      # in-memory SQLite database (no SQL Server needed). Same SkipClientBuild switch as the build.
+      - name: Skills API tests
+        run: dotnet test ehb-connect.Server.Tests/ehb-connect.Server.Tests.csproj -c Release -p:SkipClientBuild=true
