@@ -2,6 +2,7 @@ using ehb_connect.Server.Authorization;
 using ehb_connect.Server.Data;
 using ehb_connect.Server.Esco;
 using ehb_connect.Server.Models;
+using ehb_connect.Server.Skills;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +23,9 @@ if (runEscoImport)
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+// Skills API: the cached skill graph and the services behind the skills endpoints
+builder.Services.AddSkillsApi(builder.Configuration);
 
 // Identity (decision 0001: interim = MapIdentityApi with cookie login)
 builder.Services.AddIdentityApiEndpoints<User>()
