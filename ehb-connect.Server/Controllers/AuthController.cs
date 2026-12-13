@@ -1,4 +1,4 @@
-﻿using ehb_connect.Server.DTO;
+using ehb_connect.Server.DTO;
 using ehb_connect.Server.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -12,10 +12,12 @@ namespace ehb_connect.Server.Controllers
     public class AuthController : ControllerBase
     {
         private readonly UserManager<User> _userManager;
+        private readonly SignInManager<User> _signInManager;
 
-        public AuthController(UserManager<User> userManager)
+        public AuthController(UserManager<User> userManager, SignInManager<User> signInManager)
         {
             _userManager = userManager;
+            _signInManager = signInManager;
         }
 
         // Anonymous on purpose: you can't be logged in before you have an account (dev rule 1)
@@ -32,7 +34,7 @@ namespace ehb_connect.Server.Controllers
                 Campus = model.Campus,
                 Programme = model.Programme,
                 Availability = model.Availability,
-                Role = "Student", 
+                Role = "Student",
                 IsVisible = true,
                 ProfileUpdatedAt = DateTime.UtcNow
             };
@@ -58,7 +60,13 @@ namespace ehb_connect.Server.Controllers
             // No user ID in the response: the client doesn't need it (R10)
             return Ok(new { message = "Account created successfully." });
         }
+
+        [HttpPost("logout")]
+        [Authorize]
+        public async Task<IActionResult> Logout()
+        {
+            await _signInManager.SignOutAsync();
+            return Ok(new { message = "Logged out successfully." });
+        }
     }
-
 }
-
