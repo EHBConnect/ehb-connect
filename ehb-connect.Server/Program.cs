@@ -52,6 +52,13 @@ builder.Services.ConfigureApplicationCookie(options =>
     };
 });
 
+// R03 / SAT 8: compare the stamp in the cookie with the database on every request,
+// so a cookie copied before logout is rejected immediately (default is every 30 minutes).
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+{
+    options.ValidationInterval = TimeSpan.Zero;
+});
+
 // Principle 4 / SAT 10: every endpoint requires login unless marked [AllowAnonymous]
 builder.Services.AddAuthorization(options =>
 {

@@ -3,9 +3,8 @@
     public enum ProjectStatus
     {
         Open,
-        InProgress,
-        Completed,
-        Cancelled
+        Closed,
+        Full
     }
     
 }
