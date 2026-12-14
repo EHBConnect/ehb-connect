@@ -65,6 +65,14 @@ namespace ehb_connect.Server.Controllers
         [Authorize]
         public async Task<IActionResult> Logout()
         {
+            // R03 / SAT 8 / ASVS 7.4.1: a new security stamp makes every copy of the old cookie invalid.
+            // SignOutAsync() alone only tells this browser to delete its cookie.
+            var user = await _userManager.GetUserAsync(User);
+            if (user is not null)
+            {
+                await _userManager.UpdateSecurityStampAsync(user);
+            }
+
             await _signInManager.SignOutAsync();
             return Ok(new { message = "Logged out successfully." });
         }
