@@ -1,15 +1,15 @@
 # EhB Connect — Security rules for developers
 
-*Owner: Tom (security officer) · v1.0 · 2026-11-16 · lives in `docs/security/dev-rules.md`*
+*Owner: Tom (security officer) · v1.1 · 2026-12-03 · lives in `docs/security/dev-rules.md`*
 
 These rules apply to every pull request. Tom reviews each PR against them; the J1 security gate checks some of them automatically. The numbers in brackets point to the OWASP ASVS 5.0 requirement or to our security acceptance tests (SATs). Questions → Tom.
 
-## Login and access (we use JWT)
+## Login and access (we use the ASP.NET Core Identity cookie, see `docs/decisions/0001`)
 
-1. **Every endpoint requires login by default.** That's set up centrally. Only add `[AllowAnonymous]` for things like register and login, and explain why in the PR. *(8.2.1, SAT 10)*
-2. **"Who is this user?" always comes from the token** (`User` claims), never from the request body, route or query string. Before reading or changing data that belongs to someone, check ownership on the server with the shared ownership handler. *(8.2.2, 8.3.1, SAT 1, 2)*
-3. **Don't handle tokens yourself.** Token validation lives in `SecurityExtensions.cs`. In Angular, only the `AuthService` stores the token and it clears it at logout. Never put a token in `localStorage` or in a URL. *(V9, 14.2.1, 14.3.1)*
-4. **Don't change `SecurityExtensions.cs`** without Tom as reviewer.
+1. **Every endpoint requires login by default.** A `FallbackPolicy` in `Program.cs` enforces this centrally. Only add `[AllowAnonymous]` for register and login, and explain why in the PR. *(8.2.1, SAT 10)*
+2. **"Who is this user?" always comes from the session** (`User` claims, e.g. `_userManager.GetUserId(User)`), never from the request body, route or query string. Before reading or changing data that belongs to someone, check ownership on the server (see `UserController` for the pattern). *(8.2.2, 8.3.1, SAT 1, 2)*
+3. **The frontend never handles session data.** Login sets an HttpOnly cookie that Angular cannot read, and that's intended. Never store session data in `localStorage`, `sessionStorage` or a URL, and don't add an `Authorization` header. Call the API with relative URLs (`/api/...`) so the cookie and the `X-XSRF-TOKEN` header are sent automatically; don't write your own XSRF interceptor. *(V9, 14.2.1, 14.3.1)*
+4. **Don't change the authentication setup** (Identity, cookie and antiforgery configuration in `Program.cs`, `AuthController`) without Tom as reviewer.
 
 ## Data in and out
 
@@ -25,7 +25,7 @@ These rules apply to every pull request. Tom reviews each PR against them; the J
 
 ## HTTP and errors
 
-11. **Changes only via POST, PUT, PATCH or DELETE**, never via GET. *(3.5.3)*
+11. **Changes only via POST, PUT, PATCH or DELETE**, never via GET. These requests must carry the antiforgery token (handled centrally once antiforgery is enabled). *(3.5.3)*
 12. **Don't return exception messages.** Let the global error handler answer with a generic error: no stack traces, SQL or file paths in responses. *(SAT 13)*
 
 ## Secrets, packages and data
@@ -43,10 +43,11 @@ Paste this section into `.github/pull_request_template.md`:
 ```markdown
 ### Security (see docs/security/dev-rules.md)
 - [ ] New endpoints require login, or the PR explains why `[AllowAnonymous]` is needed
-- [ ] The user ID comes from the token; ownership is checked on the server
+- [ ] The user ID comes from the session (`User` claims); ownership is checked on the server
 - [ ] Request and response DTOs used; no entities in or out
 - [ ] Input is validated on the server
 - [ ] No raw SQL built from strings; no `[innerHTML]` or `bypassSecurityTrust…`
 - [ ] No secrets, tokens or real personal data in code, tests or logs
-- [ ] `SecurityExtensions.cs` unchanged, or Tom is a reviewer
+- [ ] Authentication setup (`Program.cs` auth config, `AuthController`) unchanged, or Tom is a reviewer
+- [ ] No tokens or session data stored in the frontend
 ```

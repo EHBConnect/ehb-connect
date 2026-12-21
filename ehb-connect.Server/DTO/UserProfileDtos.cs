@@ -8,6 +8,7 @@ namespace ehb_connect.Server.DTO
         string LastName,
         string Campus,
         string Programme,
+        string? Bio,
         string? Availability,
         DateTime ProfileUpdatedAt);
 
@@ -20,6 +21,7 @@ namespace ehb_connect.Server.DTO
         string Role,
         string Campus,
         string Programme,
+        string? Bio,
         string? Availability,
         bool IsVisible,
         DateTime ProfileUpdatedAt);
