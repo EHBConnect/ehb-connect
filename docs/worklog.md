@@ -30,3 +30,4 @@ One line per merged PR, generated weekly by J2 (docs-weekly.yml).
 - 2026-12-11 · Other · #50 chore(deps): ignore jasmine-core and karma-jasmine major updates · @TomIgnoul · [PR](https://github.com/EHBConnect/ehb-connect/pull/50)
 - 2026-12-11 · Other · #54 chore(deps-dev): bump jasmine-core from 5.8.0 to 5.13.0 in /ehb-connect.client in the npm-minor-and-patch group · @app/dependabot · [PR](https://github.com/EHBConnect/ehb-connect/pull/54)
 - 2026-12-13 · Other · #57 Feature/review database backend · @ArnaudVerweeEHB · [PR](https://github.com/EHBConnect/ehb-connect/pull/57)
+- 2026-12-14 · Other · #58 fix(security): invalidate session on logout (SAT 8) · @TomIgnoul · [PR](https://github.com/EHBConnect/ehb-connect/pull/58)
