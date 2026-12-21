@@ -22,3 +22,4 @@ One line per merged PR, generated weekly by J2 (docs-weekly.yml).
 - 2026-12-04 · Other · #44 docs: weekly report 2026-W48 · @TomIgnoul · [PR](https://github.com/EHBConnect/ehb-connect/pull/44)
 - 2026-12-04 · Other · #46 chore(deps): move template tools to devDependencies, fix npm-audit gate · @TomIgnoul · [PR](https://github.com/EHBConnect/ehb-connect/pull/46)
 - 2026-12-04 · Other · #45 docs: add decision 0001 – Identity cookie authentication · @TomIgnoul · [PR](https://github.com/EHBConnect/ehb-connect/pull/45)
+- 2026-12-14 · Other · #58 fix(security): invalidate session on logout (SAT 8) · @TomIgnoul · [PR](https://github.com/EHBConnect/ehb-connect/pull/58)
