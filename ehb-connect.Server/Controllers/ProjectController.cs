@@ -31,7 +31,7 @@ namespace ehb_connect.Server.Controllers
 
         // GET: api/project (Get all projects)
         [HttpGet]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> GetProjects()
         {
             // Get all projects from table as a list
@@ -53,7 +53,7 @@ namespace ehb_connect.Server.Controllers
 
         // GET: api/project/1 (Get project by ID)
         [HttpGet("{id}")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> GetProject(int id)
         {
             // Search for existing project
@@ -79,7 +79,7 @@ namespace ehb_connect.Server.Controllers
 
         // POST: api/project (Create a new project)
         [HttpPost]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> CreateProject(CreateProjectDto dto)
         {
             // Get the user who is logged in
@@ -125,7 +125,7 @@ namespace ehb_connect.Server.Controllers
 
         // PUT: api/project/1
         [HttpPut("{id}")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> UpdateProject(int id, UpdateProjectDto dto)
         {
             // Search existing projects
@@ -156,7 +156,7 @@ namespace ehb_connect.Server.Controllers
 
         // PATCH: api/project/1/status
         [HttpPatch("{id}/status")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> UpdateProjectStatus(
             int id,
             [FromBody] UpdateProjectStatusDto dto)
@@ -191,7 +191,7 @@ namespace ehb_connect.Server.Controllers
 
         // DELETE: api/project/1
         [HttpDelete("{id}")]
-        [AllowAnonymous]
+        [Authorize]
         public async Task<IActionResult> DeleteProject(int id)
         {
             // Search for existing project
