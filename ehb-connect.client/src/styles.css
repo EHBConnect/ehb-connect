@@ -58,11 +58,19 @@ input {
   font-weight: 700;
 }
 
+.brand-logo {
+  width: 70px;
+  height: 70px;
+  margin: 0 auto 24px;
+  display: block;
+}
+
 .eyebrow {
-  color: #357da3;
+  color: #9b2335;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 2px;
+  margin-bottom: 16px;
 }
 
 h1 {
@@ -76,6 +84,7 @@ h1 {
 .helper-text {
   color: #617488;
   line-height: 1.7;
+  margin-top: 16px;
 }
 
 .welcome-actions {
@@ -134,10 +143,20 @@ h1 {
 }
 
 .back-link {
-  color: #215c81;
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 8px 16px;
+  background: #215c81;
+  color: white;
+  border-radius: 9px;
   text-decoration: none;
+  font-weight: 600;
   font-size: 14px;
 }
+
+  .back-link:hover {
+    background: #174663;
+  }
 
 .form-field {
   margin: 22px 0;
@@ -203,4 +222,5 @@ h1 {
   .welcome-actions {
     flex-direction: column;
   }
+
 }

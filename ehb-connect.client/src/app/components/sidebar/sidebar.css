@@ -30,6 +30,16 @@ a {
   transition: 0.2s;
 }
 
-  a:hover {
-    background-color: white;
+  a:hover, .logout:hover {
+    background-color: #374151;
   }
+
+.logout {
+  display: block;
+  margin-top: 450px;
+  padding: 12px;
+  color: darkred;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 8px;
+}

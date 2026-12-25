@@ -17,6 +17,56 @@
           novalidate>
 
       <div class="form-field">
+        <label for="firstName">Voornaam</label>
+        <input id="firstName"
+               type="text"
+               formControlName="firstName"
+               autocomplete="given-name"
+               maxlength="50"
+               required />
+        @if (submitted && form.controls.firstName.hasError('required')) {
+        <small class="error">Voornaam is verplicht.</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="lastName">Achternaam</label>
+        <input id="lastName"
+               type="text"
+               formControlName="lastName"
+               autocomplete="family-name"
+               maxlength="50"
+               required />
+        @if (submitted && form.controls.lastName.hasError('required')) {
+        <small class="error">Achternaam is verplicht.</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="campus">Campus</label>
+        <input id="campus"
+               type="text"
+               formControlName="campus"
+               maxlength="50"
+               required />
+        @if (submitted && form.controls.campus.hasError('required')) {
+        <small class="error">Campus is verplicht.</small>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="programme">Opleiding</label>
+        <input id="programme"
+               type="text"
+               formControlName="programme"
+               maxlength="100"
+               required />
+        @if (submitted && form.controls.programme.hasError('required')) {
+        <small class="error">Opleiding is verplicht.</small>
+        }
+      </div>
+
+      <div class="form-field">
         <label for="email">E-mailadres</label>
 
         <input id="email"
