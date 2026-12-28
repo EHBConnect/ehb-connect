@@ -56,12 +56,12 @@ All endpoints need a logged-in user (session cookie from `POST /login?useCookies
 |---|---|---|
 | GET | `/api/skills/search?q=&take=` | every logged-in user |
 | GET | `/api/projects/{projectId}/match` | every logged-in user (always about themselves) |
-| GET | `/api/projects/{projectId}/candidates?take=` | the project's owner(s) and admins |
-| GET | `/api/projects/{projectId}/candidates/{userId}` | the project's owner(s) and admins |
+| GET | `/api/projects/{projectId}/candidates?take=` | the project's owner and admins |
+| GET | `/api/projects/{projectId}/candidates/{userId}` | the project's owner and admins |
 | PUT | `/api/admin/skills/enabled` | admins |
 | PUT | `/api/admin/skills/collections/enabled` | admins |
 
-"Owner(s)" = `Project.OwnerId`, or a project member with `MemberRole.Owner`. A regular member is **not** an owner.
+"Owner" = `Project.OwnerId`. A project has one owner; there are no co-owners or members.
 
 ### Status codes
 
@@ -73,7 +73,7 @@ All endpoints need a logged-in user (session cookie from `POST /login?useCookies
 | 403 | logged in, but not allowed (not the owner, not an admin) | empty |
 | 404 | project, student or collection not found | `{ "message": "Project not found" }` (or `Student not found`, `Collection not found`, `User not found`) |
 
-A hidden or deactivated student answers **exactly the same 404** as a student that doesn't exist. That's on purpose (privacy), so don't try to tell them apart in the UI.
+A hidden or locked-out student answers **exactly the same 404** as a student that doesn't exist. That's on purpose (privacy), so don't try to tell them apart in the UI.
 
 ### Search: `GET /api/skills/search`
 
@@ -114,7 +114,7 @@ GET /api/projects/1/match
     "id": "edb3183d-bdae-46b1-b6fa-1d934f609f77",
     "firstName": "Lena", "lastName": "Test",
     "campus": "Kaai", "programme": "Toegepaste Informatica",
-    "availability": null, "profileUpdatedAt": "2026-12-13T11:52:19.9177704"
+    "bio": null, "availability": null, "profileUpdatedAt": "2026-12-13T11:52:19.9177704"
   },
   "score": 0.433,
   "missingRequiredCount": 0,
@@ -164,13 +164,13 @@ GET /api/projects/1/candidates?take=5
   ]
 }
 ```
-Each candidate has the same shape as `/match`. Never in the list: hidden profiles, deactivated accounts, non-students, the project's owner and members, and students who score 0.
+Each candidate has the same shape as `/match`. Never in the list: hidden profiles, locked-out accounts, non-students, the project's owner, and students who score 0.
 
 Errors: someone who isn't an owner or admin → 403, unknown project → 404, `take=51` → 400.
 
 ### One candidate: `GET /api/projects/{projectId}/candidates/{userId}`
 
-Same response as `/match`, for one student, also when the score is 0. Owners and admins only (others → 403). A hidden, deactivated, non-student or unknown user → 404 `{"message":"Student not found"}`.
+Same response as `/match`, for one student, also when the score is 0. Owners and admins only (others → 403). A hidden, locked-out, non-student or unknown user → 404 `{"message":"Student not found"}`.
 
 ### Curation (admins): `PUT /api/admin/skills/enabled`
 
@@ -226,6 +226,7 @@ export interface PublicProfile {
   lastName: string;
   campus: string;
   programme: string;
+  bio: string | null;
   availability: string | null;
   profileUpdatedAt: string;
 }
@@ -365,8 +366,8 @@ All services are registered in `Skills/SkillsServiceCollectionExtensions.cs` (`b
 |---|---|---|
 | `GetProjectAsync(projectId, userId, ct)` | `ProjectAccessInfo?`: `ProjectId`, `OwnerId`, `CallerIsOwner` | `null` = project doesn't exist. Use `CallerIsOwner` for the owner check |
 | `MatchSelfAsync(projectId, userId, ct)` | `MatchDto?` | The user's own score. `null` = user doesn't exist. Doesn't check that the project exists: call `GetProjectAsync` first |
-| `MatchCandidateAsync(projectId, studentId, ct)` | `MatchDto?` | `null` = not found **or** may not be matched (hidden, deactivated, not a student) |
-| `RankCandidatesAsync(project, take, ct)` | `CandidateRankingDto` | Takes the `ProjectAccessInfo` from `GetProjectAsync`. Leaves out hidden, deactivated, non-students, owner, members, score 0 |
+| `MatchCandidateAsync(projectId, studentId, ct)` | `MatchDto?` | `null` = not found **or** may not be matched (hidden, locked out, not a student) |
+| `RankCandidatesAsync(project, take, ct)` | `CandidateRankingDto` | Takes the `ProjectAccessInfo` from `GetProjectAsync`. Leaves out hidden, locked-out, non-students, owner, score 0 |
 
 **The service does no access checks.** Whether the caller may see candidates is the controller's job (owner or admin), see `ProjectMatchingController.AuthorizeOwnerOrAdminAsync`.
 
@@ -452,35 +453,9 @@ var result = await skillGap.CompareAsync(
 
 ## 4. Local setup
 
-The skills tables aren't in a migration yet (the baseline migration comes later). So you test with a **separate dev database**, created from the model. Your normal `EHBConnect_DB` stays as it is.
+The skills tables come from the `SkillsModel` migration. Test with a **separate dev database**, so the ESCO catalogue and test data stay out of your normal `EHBConnect_DB`.
 
-**1. Create the database** (from the repo root, Windows PowerShell). First the model's SQL script:
-
-```powershell
-dotnet ef dbcontext script -p ehb-connect.Server -o skills-schema.sql
-```
-Then create `EHBConnect_SkillsDev` in LocalDB and run the script in it:
-
-```powershell
-$db = "EHBConnect_SkillsDev"
-$server = "Server=(localdb)\MSSQLLocalDB;Integrated Security=True"
-
-$conn = New-Object System.Data.SqlClient.SqlConnection "$server;Database=master"
-$conn.Open()
-$cmd = $conn.CreateCommand(); $cmd.CommandText = "CREATE DATABASE [$db]"; $cmd.ExecuteNonQuery() | Out-Null
-$conn.Close()
-
-$conn = New-Object System.Data.SqlClient.SqlConnection "$server;Database=$db"
-$conn.Open()
-foreach ($batch in ((Get-Content -Raw skills-schema.sql) -split '(?m)^\s*GO\s*$')) {
-    if ($batch.Trim()) { $cmd = $conn.CreateCommand(); $cmd.CommandText = $batch; $cmd.ExecuteNonQuery() | Out-Null }
-}
-$conn.Close()
-"Created $db"
-```
-(Or open `skills-schema.sql` in Visual Studio's SQL Server Object Explorer on a new, empty database and run it there.) Delete `skills-schema.sql` afterwards; don't commit it. Starting over: drop the database in SQL Server Object Explorer and repeat.
-
-**2. Point the app at it**, in every terminal you use (it overrides `appsettings.json` for that terminal only; nothing to commit):
+**1. Point the app at the dev database**, in every terminal you use (it overrides `appsettings.json` for that terminal only; nothing to commit):
 
 ```powershell
 # PowerShell
@@ -491,6 +466,13 @@ $env:ConnectionStrings__DefaultConnection = "Server=(localdb)\MSSQLLocalDB;Datab
 export ConnectionStrings__DefaultConnection='Server=(localdb)\MSSQLLocalDB;Database=EHBConnect_SkillsDev;Trusted_Connection=True;MultipleActiveResultSets=true'
 ```
 Don't put it in `launchSettings.json` or `appsettings.json`: those are committed.
+
+**2. Create the database** (from the repo root, in the same terminal). This creates it if needed and applies all migrations:
+
+```powershell
+dotnet ef database update --project ehb-connect.Server
+```
+Starting over: `dotnet ef database drop --project ehb-connect.Server`, check that it names `EHBConnect_SkillsDev`, and repeat.
 
 **3. Import ESCO:**
 
@@ -523,15 +505,15 @@ WHERE Kind = 1 AND SkillId IN (SELECT SkillId FROM SkillCollections WHERE Collec
 ```
 The role applies on your next request, no new login needed.
 
-**6. Test data for matching.** There are no endpoints for projects or user skills yet, so add them in SQL. Use fictitious accounts only (dev rule 15):
+**6. Test data for matching.** There are no endpoints for project skills or user skills yet, so add them in SQL. Use fictitious accounts only (dev rule 15):
 
 ```sql
 -- 3. A project owned by Sam that needs PostgreSQL (required, level 3) and Angular (optional)
 DECLARE @owner nvarchar(450) = (SELECT Id FROM Users WHERE Email = 'sam@example.com');
 DECLARE @student nvarchar(450) = (SELECT Id FROM Users WHERE Email = 'lena@example.com');
 
-INSERT INTO Projects (Name, Description, Status, StartDate, EndDate, CreatedAt, OwnerId)
-VALUES ('Test project', 'Fictitious test project', 0, '2027-02-01', '2027-05-31', SYSUTCDATETIME(), @owner);
+INSERT INTO Projects (Title, Description, Status, CreatedAt, OwnerId)
+VALUES ('Test project', 'Fictitious test project', 0, SYSUTCDATETIME(), @owner);
 DECLARE @project int = SCOPE_IDENTITY();
 
 INSERT INTO ProjectSkills (ProjectId, SkillId, IsRequired, MinLevel)
@@ -583,7 +565,7 @@ The values are checked at startup: a score outside 0–1 or a weight ≤ 0 stops
 
 ```powershell
 dotnet test ehb-connect.Matching.Tests/ehb-connect.Matching.Tests.csproj                        # the algorithm (65 tests)
-dotnet test ehb-connect.Server.Tests/ehb-connect.Server.Tests.csproj -p:SkipClientBuild=true     # API, cache, privacy (100 tests)
+dotnet test ehb-connect.Server.Tests/ehb-connect.Server.Tests.csproj -p:SkipClientBuild=true     # API, cache, privacy (99 tests)
 ```
 Changing a default will break tests that check exact scores (e.g. `MatchingApiTests.The_owner_gets_students_ranked_by_score` expects 1.0, 0.5, 0.367). That's intended: update the expected values in the same PR, so the reviewer sees the effect.
 
@@ -593,7 +575,7 @@ Changing a default will break tests that check exact scores (e.g. `MatchingApiTe
 - **Access checks in the controller.** `ProjectMatchingService` doesn't check who's asking. Before showing candidates: owner (`CallerIsOwner`) or admin (`Policies.Admin`), otherwise `Forbid()`.
 - **Load the whole graph, including groups and disabled skills.** Use `ISkillGraphProvider`. A graph built from enabled skills only would break matching: siblings and groups run through skills users can't pick, and `SkillGraph` refuses links to ids it doesn't know.
 - **Don't filter matching on `IsEnabled`.** Disabling a skill must not change existing projects' scores (design decision 11). `IsEnabled AND IsActive` is a search filter only.
-- **Privacy rules for matching** (SAT 3, R10): never return hidden profiles (`IsVisible = false`), deactivated (locked-out) accounts or non-students; answer them with the same 404 as an unknown user. Only confirmed Offered skills count (not LookingFor, not unconfirmed course suggestions). `ProjectMatchingService` does this; if you query users yourself, you must too.
+- **Privacy rules for matching** (SAT 3, R10): never return hidden profiles (`IsVisible = false`), locked-out accounts or non-students; answer them with the same 404 as an unknown user. Only confirmed Offered skills count (not LookingFor, not unconfirmed course suggestions). `ProjectMatchingService` does this; if you query users yourself, you must too.
 - **No e-mails in DTOs** (dev rule 6, R10, SAT 5). Use `PublicProfileDto` for other users. E-mail is only visible after an accepted contact request.
 - **DTOs in, DTOs out.** Never return an entity (`User`, `Skill`, …) from a controller.
 - **Validate input on the server** with attributes on the request DTO (`[Required]`, `[StringLength]`, `[Range]`), even if Angular validates too.
@@ -619,7 +601,7 @@ The app checks for a new import at most once a minute. Wait a minute, or restart
 - Does the student have **confirmed Offered** skills? LookingFor and unconfirmed (`IsConfirmed = 0`) skills don't count.
 - Is there any relationship? A project skill with no shared parent, group or essential relation to any of the student's skills scores 0 (`kind: "None"`). Read the `explanation`: *"No matching skill for …"*.
 - Students with score 0 are left out of the candidates list on purpose. Use `/candidates/{userId}` to see their per-skill explanation.
-- A student missing from the list entirely may be hidden, deactivated, not a student, or the project's owner or member.
+- A student missing from the list entirely may be hidden, locked out, not a student, or the project's owner.
 
 **I get 403 on `/candidates`.**
-Only the project's owner(s) and admins may see candidates. Check that you're logged in as `Project.OwnerId` (or a member with `MemberRole.Owner`; a regular member gets 403), or that your account has `Role = 'Admin'`. A deactivated admin also gets 403. 401 instead of 403 means you're not logged in (or the cookie expired): log in again with `POST /login?useCookies=true`.
+Only the project's owner and admins may see candidates. Check that you're logged in as `Project.OwnerId`, or that your account has `Role = 'Admin'`. A locked-out admin also gets 403. 401 instead of 403 means you're not logged in (or the cookie expired): log in again with `POST /login?useCookies=true`.

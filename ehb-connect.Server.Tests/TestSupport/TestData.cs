@@ -108,8 +108,6 @@ namespace ehb_connect.Server.Tests.TestSupport
     /// <summary>Fictitious people and projects (dev rule 15). Every e-mail is @example.com.</summary>
     public sealed record TestPeople(
         string Owner,
-        string CoOwner,
-        string Member,
         string Alice,
         string Bob,
         string Carol,
@@ -128,7 +126,7 @@ namespace ehb_connect.Server.Tests.TestSupport
     public static class TestPeopleSeeder
     {
         /// <summary>
-        /// Project "Demo project" (owner: Owner; co-owner: CoOwner; member: Member) needs
+        /// Project "Demo project" (owner: Owner) needs
         /// PostgreSQL (required, min level Advanced) and C# (optional). Expected ranking:
         /// Bob 1.0 (exact), Alice 0.5 (siblings), Carol 0.367 (essential relation + same group).
         /// </summary>
@@ -157,8 +155,6 @@ namespace ehb_connect.Server.Tests.TestSupport
                 db.UserSkills.Add(new UserSkill { UserId = userId, SkillId = skillId, Intent = SkillIntent.Offered, Level = level, IsConfirmed = confirmed });
 
             var owner = await AddUser("Owner");
-            var coOwner = await AddUser("CoOwner");
-            var member = await AddUser("Member");
             var alice = await AddUser("Alice");
             var bob = await AddUser("Bob");
             var carol = await AddUser("Carol");
@@ -169,31 +165,27 @@ namespace ehb_connect.Server.Tests.TestSupport
             var lockedAdmin = await AddUser("LockedAdmin", role: "Admin");
             var promoted = await AddUser("Promoted");
 
-            // Locked like UserController.DeactivateUser does it.
+            // Locked for good.
             var lockedUser = await users.FindByIdAsync(locked);
             await users.SetLockoutEnabledAsync(lockedUser!, true);
             await users.SetLockoutEndDateAsync(lockedUser!, DateTimeOffset.MaxValue);
 
             var project = new Project
             {
-                Name = "Demo project", Description = "Fictitious.", OwnerId = owner,
-                StartDate = new DateTime(2027, 2, 1), EndDate = new DateTime(2027, 5, 31)
+                Title = "Demo project", Description = "Fictitious.", OwnerId = owner
             };
             var emptyProject = new Project
             {
-                Name = "Project without skills", Description = "Fictitious.", OwnerId = alice,
-                StartDate = new DateTime(2027, 2, 1), EndDate = new DateTime(2027, 5, 31)
+                Title = "Project without skills", Description = "Fictitious.", OwnerId = alice
             };
             db.Projects.AddRange(project, emptyProject);
             await db.SaveChangesAsync();
 
-            db.ProjectMembers.Add(new ProjectMember { ProjectId = project.ProjectId, UserId = coOwner, MemberRole = MemberRole.Owner, JoinedAt = DateTime.UtcNow });
-            db.ProjectMembers.Add(new ProjectMember { ProjectId = project.ProjectId, UserId = member, MemberRole = MemberRole.Member, JoinedAt = DateTime.UtcNow });
             db.ProjectSkills.Add(new ProjectSkill { ProjectId = project.ProjectId, SkillId = skills.PostgreSql, IsRequired = true, MinLevel = SkillLevel.Advanced });
             db.ProjectSkills.Add(new ProjectSkill { ProjectId = project.ProjectId, SkillId = skills.CSharp, IsRequired = false });
 
             // Would all rank first if the privacy rules didn't exclude them.
-            foreach (var excluded in new[] { owner, member, hidden, locked, admin })
+            foreach (var excluded in new[] { owner, hidden, locked, admin })
             {
                 Offer(excluded, skills.PostgreSql, SkillLevel.Expert);
                 Offer(excluded, skills.CSharp, SkillLevel.Expert);
@@ -215,7 +207,7 @@ namespace ehb_connect.Server.Tests.TestSupport
 
             await db.SaveChangesAsync();
 
-            return new TestPeople(owner, coOwner, member, alice, bob, carol, dave, hidden, locked, admin, lockedAdmin, promoted,
+            return new TestPeople(owner, alice, bob, carol, dave, hidden, locked, admin, lockedAdmin, promoted,
                 project.ProjectId, emptyProject.ProjectId);
         }
     }

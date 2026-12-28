@@ -7,7 +7,7 @@ namespace ehb_connect.Server.Tests
     public class CandidateRankingTests
     {
         private static ScoredCandidate Candidate(string id, double score, int missing = 0) =>
-            new(new PublicProfileDto(id, id, "Test", "Kaai", "TI", null, DateTime.UnixEpoch), new MatchResult(score, [], missing));
+            new(new PublicProfileDto(id, id, "Test", "Kaai", "TI", null, null, DateTime.UnixEpoch), new MatchResult(score, [], missing));
 
         [Fact]
         public void Highest_score_first_and_students_who_match_nothing_are_left_out()
@@ -45,7 +45,7 @@ namespace ehb_connect.Server.Tests
                 { true, now.AddMinutes(-1), false },
                 { true, now, true },
                 { true, now.AddMinutes(15), true },
-                { true, DateTimeOffset.MaxValue, true }, // UserController.DeactivateUser
+                { true, DateTimeOffset.MaxValue, true }, // locked for good
                 { false, DateTimeOffset.MaxValue, false }, // lockout switched off: Identity ignores the end date too
             };
         }
@@ -76,7 +76,7 @@ namespace ehb_connect.Server.Tests
         ];
 
         private static readonly PublicProfileDto Student =
-            new("student-1", "Alice", "Test", "Kaai", "TI", null, DateTime.UnixEpoch);
+            new("student-1", "Alice", "Test", "Kaai", "TI", null, null, DateTime.UnixEpoch);
 
         private static MatchDto Map(params StudentSkill[] skills)
         {

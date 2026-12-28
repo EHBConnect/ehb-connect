@@ -32,8 +32,8 @@ namespace ehb_connect.Server.Authorization
                 return;
             }
 
-            // Deactivating an account locks it out (UserController.DeactivateUser), but its cookie keeps
-            // working until it expires (ASVS 7.4.2 is not met yet). So a locked-out admin is refused here.
+            // A lockout only blocks new logins: an existing cookie keeps working until it expires
+            // (ASVS 7.4.2 is not met yet). So a locked-out admin is refused here.
             if (await _userManager.IsLockedOutAsync(user))
             {
                 return;

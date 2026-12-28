@@ -78,13 +78,13 @@ namespace ehb_connect.Server.Tests.Api
         }
 
         [Fact]
-        public async Task A_deactivated_admin_loses_admin_rights_although_the_cookie_still_works()
+        public async Task A_locked_out_admin_loses_admin_rights_although_the_cookie_still_works()
         {
             var client = await _api.LoginAsync("LockedAdmin");
             var body = new { skillIds = new[] { _api.Skills.Sql }, isEnabled = true };
             Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/admin/skills/enabled", body)).StatusCode);
 
-            // What UserController.DeactivateUser does: a lockout, no new security stamp (ASVS 7.4.2 not met yet).
+            // A lockout without a new security stamp: the cookie stays valid (ASVS 7.4.2 not met yet).
             await _api.WithDbAsync(async (_, services) =>
             {
                 var users = services.GetRequiredService<UserManager<User>>();

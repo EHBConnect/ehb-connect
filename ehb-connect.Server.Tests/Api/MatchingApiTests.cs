@@ -39,7 +39,7 @@ namespace ehb_connect.Server.Tests.Api
         }
 
         [Fact]
-        public async Task Hidden_locked_out_and_non_student_profiles_and_the_team_itself_are_never_ranked()
+        public async Task Hidden_locked_out_and_non_student_profiles_and_the_owner_are_never_ranked()
         {
             var ids = (await RankingAsOwnerAsync()).Candidates.Select(c => c.Student.Id).ToList();
 
@@ -47,8 +47,7 @@ namespace ehb_connect.Server.Tests.Api
             Assert.DoesNotContain(_api.People.Hidden, ids);  // SAT 3
             Assert.DoesNotContain(_api.People.Locked, ids);  // deactivated account
             Assert.DoesNotContain(_api.People.Admin, ids);   // not a student
-            Assert.DoesNotContain(_api.People.Owner, ids);   // already on the team
-            Assert.DoesNotContain(_api.People.Member, ids);
+            Assert.DoesNotContain(_api.People.Owner, ids);   // their own project
             Assert.DoesNotContain(_api.People.Dave, ids);    // only LookingFor / unconfirmed skills
         }
 
@@ -62,7 +61,7 @@ namespace ehb_connect.Server.Tests.Api
             Assert.DoesNotContain("@example.com", json);
             var studentFields = PropertyNames(JsonDocument.Parse(json).RootElement.GetProperty("candidates")[0].GetProperty("student"));
             Assert.Equal(
-                ["availability", "campus", "firstName", "id", "lastName", "profileUpdatedAt", "programme"],
+                ["availability", "bio", "campus", "firstName", "id", "lastName", "profileUpdatedAt", "programme"],
                 studentFields.Order());
         }
 
@@ -99,20 +98,18 @@ namespace ehb_connect.Server.Tests.Api
             Assert.Equal("Bob", Assert.Single(ranking.Candidates).Student.FirstName);
         }
 
-        [Theory]
-        [InlineData("CoOwner")] // ProjectMember with MemberRole.Owner
-        [InlineData("Admin")]
-        public async Task Co_owners_and_admins_may_see_the_ranking(string who)
+        [Fact]
+        public async Task An_admin_who_is_not_the_owner_may_see_the_ranking()
         {
-            var client = await _api.LoginAsync(who);
+            var client = await _api.LoginAsync("Admin");
 
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(Candidates())).StatusCode);
             Assert.Equal(HttpStatusCode.OK, (await client.GetAsync(Candidates() + "/" + _api.People.Bob)).StatusCode);
         }
 
         [Theory]
-        [InlineData("Alice")]  // not on the team
-        [InlineData("Member")] // on the team, but not an owner
+        [InlineData("Alice")] // owns another project, not this one
+        [InlineData("Bob")]   // owns no project
         public async Task Others_get_403_for_the_ranking_and_for_one_candidate(string who)
         {
             var client = await _api.LoginAsync(who);

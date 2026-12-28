@@ -28,8 +28,8 @@ namespace ehb_connect.Server.Skills
         }
 
         /// <summary>
-        /// Same rule as Identity's UserManager.IsLockedOutAsync. A deactivated account is locked out
-        /// (UserController.DeactivateUser) and must not show up in matching.
+        /// Same rule as Identity's UserManager.IsLockedOutAsync. A locked-out account (failed
+        /// logins, or locked by an admin in the database) must not show up in matching.
         /// </summary>
         public static bool IsLockedOut(bool lockoutEnabled, DateTimeOffset? lockoutEnd, DateTimeOffset now) =>
             lockoutEnabled && lockoutEnd is { } end && end >= now;

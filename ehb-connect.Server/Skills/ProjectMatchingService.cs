@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace ehb_connect.Server.Skills
 {
-    /// <summary>A project, and whether the caller owns it (Project.OwnerId, or a member with MemberRole.Owner).</summary>
+    /// <summary>A project, and whether the caller owns it (Project.OwnerId; a project has one owner).</summary>
     public sealed record ProjectAccessInfo(int ProjectId, string OwnerId, bool CallerIsOwner);
 
     /// <summary>
@@ -41,8 +41,7 @@ namespace ehb_connect.Server.Skills
                 .Select(p => new ProjectAccessInfo(
                     p.ProjectId,
                     p.OwnerId,
-                    p.OwnerId == userId
-                        || p.ProjectMembers.Any(m => m.UserId == userId && m.MemberRole == MemberRole.Owner)))
+                    p.OwnerId == userId))
                 .FirstOrDefaultAsync(cancellationToken);
 
         /// <summary>The caller's own score. Their own profile, so its visibility doesn't matter.</summary>
@@ -51,7 +50,7 @@ namespace ehb_connect.Server.Skills
             var profile = await _db.Users.AsNoTracking()
                 .Where(u => u.Id == userId)
                 .Select(u => new PublicProfileDto(
-                    u.Id, u.FirstName, u.LastName, u.Campus, u.Programme, u.Availability, u.ProfileUpdatedAt))
+                    u.Id, u.FirstName, u.LastName, u.Campus, u.Programme, u.Bio, u.Availability, u.ProfileUpdatedAt))
                 .FirstOrDefaultAsync(cancellationToken);
 
             return profile is null ? null : await MatchOneAsync(projectId, profile, cancellationToken);
@@ -68,7 +67,7 @@ namespace ehb_connect.Server.Skills
                 .Select(u => new
                 {
                     Profile = new PublicProfileDto(
-                        u.Id, u.FirstName, u.LastName, u.Campus, u.Programme, u.Availability, u.ProfileUpdatedAt),
+                        u.Id, u.FirstName, u.LastName, u.Campus, u.Programme, u.Bio, u.Availability, u.ProfileUpdatedAt),
                     u.LockoutEnabled,
                     u.LockoutEnd
                 })
@@ -99,7 +98,7 @@ namespace ehb_connect.Server.Skills
                 .Select(u => new
                 {
                     Profile = new PublicProfileDto(
-                        u.Id, u.FirstName, u.LastName, u.Campus, u.Programme, u.Availability, u.ProfileUpdatedAt),
+                        u.Id, u.FirstName, u.LastName, u.Campus, u.Programme, u.Bio, u.Availability, u.ProfileUpdatedAt),
                     u.LockoutEnabled,
                     u.LockoutEnd
                 })
@@ -148,13 +147,12 @@ namespace ehb_connect.Server.Skills
             _db.Users.Where(u => u.IsVisible && u.Role == Roles.Student);
 
         // Who can appear in a ranking: visible students with at least one confirmed offered skill,
-        // except the project's owner and members (they're already on the team).
+        // except the project's owner.
         private IQueryable<User> CandidatePool(ProjectAccessInfo project)
         {
-            var projectId = project.ProjectId;
             var ownerId = project.OwnerId;
             return VisibleStudents()
-                .Where(u => u.Id != ownerId && !u.ProjectMembers.Any(m => m.ProjectId == projectId))
+                .Where(u => u.Id != ownerId)
                 .Where(u => u.UserSkills.Any(us => us.Intent == SkillIntent.Offered && us.IsConfirmed));
         }
 
