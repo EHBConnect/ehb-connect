@@ -32,9 +32,10 @@ Trello card: <!-- link, if there is one -->
 
 ### Security (see docs/security/dev-rules.md)
 - [ ] New endpoints require login, or the PR explains why `[AllowAnonymous]` is needed
-- [ ] The user ID comes from the token; ownership is checked on the server
+- [ ] The user ID comes from the session (`User` claims); ownership is checked on the server
 - [ ] Request and response DTOs used; no entities in or out
 - [ ] Input is validated on the server
 - [ ] No raw SQL built from strings; no `[innerHTML]` or `bypassSecurityTrust…`
 - [ ] No secrets, tokens or real personal data in code, tests or logs
-- [ ] `SecurityExtensions.cs` unchanged, or Tom is a reviewer
+- [ ] Authentication setup (`Program.cs` auth config, `AuthController`) unchanged, or Tom is a reviewer
+- [ ] No tokens or session data stored in the frontend
