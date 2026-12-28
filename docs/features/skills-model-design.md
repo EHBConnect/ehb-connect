@@ -22,7 +22,7 @@ Skills are the core of the matching system. A flat list of skill names only supp
 | 10 | Where the importer code lives | **Separate pure library `ehb-connect.Esco`** (download, cache, parsing, dedup, sync plan) + `ehb-connect.Esco.Tests`. Server only runs the command and applies the plan with EF. See ESCO importer |
 | 11 | Disabled or inactive skills in matching | **Matching uses existing user and project skills as they are.** `IsEnabled AND IsActive` only filters what users can pick (search). Otherwise disabling a skill would silently change existing projects' scores |
 | 12 | Refreshing the cached graph | **Version stamp, checked at most once a minute** (skill count, highest id, newest `LastSyncedAt`, link counts). Picks up a CLI import without a restart. Curation needs no refresh: `IsEnabled` isn't in the graph. See Skills API |
-| 13 | Who sees matches | Your own score: every logged-in user. Ranked candidates: the project's owner and admins. Hidden, locked-out and non-student profiles are never matched; the owner isn't ranked. See Skills API |
+| 13 | Who sees matches | Your own score: every logged-in user. Ranked candidates: the project's owner and admins. Hidden (`IsVisible = false`) and non-student profiles are never matched; the owner isn't ranked. **A lockout doesn't hide a student** (changed 2026-12-28): since #57 removed deactivation, it only means failed logins, so anyone could hide a student for 15 minutes with 5 wrong passwords. See Skills API |
 | 14 | Endpoint tests | **`WebApplicationFactory` + in-memory SQLite**, with the real cookie login. Two packages, test project only (dev rule 14) |
 
 ## What ESCO gives us (checked against the live API, v1.2.0)
@@ -230,7 +230,7 @@ Not unit-tested: the EF part (`EscoDatabaseSync`), because that would need a dat
 | Curation | 401 | 403 | 403 | ✓ |
 
 - **Admin policy** (`Policies.Admin`, ASVS 8.2.1): reads `User.Role` from the database on every request (same source of truth as `UserController`), so a role change applies at once. It also refuses a **locked-out** admin: a lockout blocks new logins, but the cookie stays valid until it expires (ASVS 7.4.2 not met yet).
-- **Who is never matched** (SAT 3, R10): hidden profiles (`IsVisible = false`), locked-out accounts, and non-students. Asking for one of them directly answers the same 404 as a user that doesn't exist. The project's owner isn't ranked. Only **confirmed Offered** skills count.
+- **Who is never matched** (SAT 3, R10): hidden profiles and non-students. Asking for one of them directly answers the same 404 as a user that doesn't exist. `IsVisible` is the only visibility switch: a lockout is ignored here (decision 13). The Admin policy does still check it. The project's owner isn't ranked. Only **confirmed Offered** skills count.
 - **Responses** carry public profile fields only (`PublicProfileDto`, no e-mail, R10 / SAT 5) and skill ids and names.
 
 ### Match response (example from the local check, fictitious student)
@@ -258,10 +258,10 @@ Not unit-tested: the EF part (`EscoDatabaseSync`), because that would need a dat
 - **Curation needs no rebuild:** `IsEnabled` isn't in the graph; search reads it from the database.
 - **Configuration** (both optional, validated at startup): `SkillGraph:CheckInterval`, and `Matching:*` for the matcher's scores and weights (`MatchingOptions`).
 
-### Tested (`ehb-connect.Server.Tests`, 99 tests)
-- **Unit:** the mapper, the cache (interval, stamp, rebuild, failure, invalidate, one load for concurrent requests), ranking order, the lockout rule, response mapping, LIKE escaping.
+### Tested (`ehb-connect.Server.Tests`, 94 tests)
+- **Unit:** the mapper, the cache (interval, stamp, rebuild, failure, invalidate, one load for concurrent requests), ranking order, response mapping, LIKE escaping.
 - **Loader** on SQLite: groups, disabled and inactive skills are loaded; the stamp changes on an import-like update and on new rows, not on curation.
-- **Endpoints** on the real app (`WebApplicationFactory`, real cookie login, in-memory SQLite): every row of the authorization table, the never-matched rules (SAT 3), no e-mail in responses (SAT 5), the role and lockout checks per request, wildcard input matched literally and invalid input answered with a controlled 400 (SAT 12, 13), and what curation changes.
+- **Endpoints** on the real app (`WebApplicationFactory`, real cookie login, in-memory SQLite): every row of the authorization table, the never-matched rules (SAT 3), a student who stays in the ranking after five wrong passwords, no e-mail in responses (SAT 5), the admin role and lockout checks per request, wildcard input matched literally and invalid input answered with a controlled 400 (SAT 12, 13), and what curation changes.
 - SQLite is not SQL Server, so the tests stick to ASCII text. Checked by hand on 2026-12-13 on a scratch LocalDB database (EnsureCreated + offline import + fictitious users): all endpoints, the generated SQL (parameterized LIKE with `ESCAPE`), search 25–40 ms, a ranking 13 ms with the graph cached, enabling the Digital collection (1,284 skills) 0.18 s, and an import by the CLI picked up by the running app within a minute.
 
 ### Open points

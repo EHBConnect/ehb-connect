@@ -73,7 +73,7 @@ All endpoints need a logged-in user (session cookie from `POST /login?useCookies
 | 403 | logged in, but not allowed (not the owner, not an admin) | empty |
 | 404 | project, student or collection not found | `{ "message": "Project not found" }` (or `Student not found`, `Collection not found`, `User not found`) |
 
-A hidden or locked-out student answers **exactly the same 404** as a student that doesn't exist. That's on purpose (privacy), so don't try to tell them apart in the UI.
+A hidden student answers **exactly the same 404** as a student that doesn't exist. That's on purpose (privacy), so don't try to tell them apart in the UI.
 
 ### Search: `GET /api/skills/search`
 
@@ -164,13 +164,13 @@ GET /api/projects/1/candidates?take=5
   ]
 }
 ```
-Each candidate has the same shape as `/match`. Never in the list: hidden profiles, locked-out accounts, non-students, the project's owner, and students who score 0.
+Each candidate has the same shape as `/match`. Never in the list: hidden profiles, non-students, the project's owner, and students who score 0.
 
 Errors: someone who isn't an owner or admin → 403, unknown project → 404, `take=51` → 400.
 
 ### One candidate: `GET /api/projects/{projectId}/candidates/{userId}`
 
-Same response as `/match`, for one student, also when the score is 0. Owners and admins only (others → 403). A hidden, locked-out, non-student or unknown user → 404 `{"message":"Student not found"}`.
+Same response as `/match`, for one student, also when the score is 0. Owners and admins only (others → 403). A hidden, non-student or unknown user → 404 `{"message":"Student not found"}`.
 
 ### Curation (admins): `PUT /api/admin/skills/enabled`
 
@@ -366,8 +366,8 @@ All services are registered in `Skills/SkillsServiceCollectionExtensions.cs` (`b
 |---|---|---|
 | `GetProjectAsync(projectId, userId, ct)` | `ProjectAccessInfo?`: `ProjectId`, `OwnerId`, `CallerIsOwner` | `null` = project doesn't exist. Use `CallerIsOwner` for the owner check |
 | `MatchSelfAsync(projectId, userId, ct)` | `MatchDto?` | The user's own score. `null` = user doesn't exist. Doesn't check that the project exists: call `GetProjectAsync` first |
-| `MatchCandidateAsync(projectId, studentId, ct)` | `MatchDto?` | `null` = not found **or** may not be matched (hidden, locked out, not a student) |
-| `RankCandidatesAsync(project, take, ct)` | `CandidateRankingDto` | Takes the `ProjectAccessInfo` from `GetProjectAsync`. Leaves out hidden, locked-out, non-students, owner, score 0 |
+| `MatchCandidateAsync(projectId, studentId, ct)` | `MatchDto?` | `null` = not found **or** may not be matched (hidden, not a student) |
+| `RankCandidatesAsync(project, take, ct)` | `CandidateRankingDto` | Takes the `ProjectAccessInfo` from `GetProjectAsync`. Leaves out hidden, non-students, owner, score 0 |
 
 **The service does no access checks.** Whether the caller may see candidates is the controller's job (owner or admin), see `ProjectMatchingController.AuthorizeOwnerOrAdminAsync`.
 
@@ -565,7 +565,7 @@ The values are checked at startup: a score outside 0–1 or a weight ≤ 0 stops
 
 ```powershell
 dotnet test ehb-connect.Matching.Tests/ehb-connect.Matching.Tests.csproj                        # the algorithm (65 tests)
-dotnet test ehb-connect.Server.Tests/ehb-connect.Server.Tests.csproj -p:SkipClientBuild=true     # API, cache, privacy (99 tests)
+dotnet test ehb-connect.Server.Tests/ehb-connect.Server.Tests.csproj -p:SkipClientBuild=true     # API, cache, privacy (94 tests)
 ```
 Changing a default will break tests that check exact scores (e.g. `MatchingApiTests.The_owner_gets_students_ranked_by_score` expects 1.0, 0.5, 0.367). That's intended: update the expected values in the same PR, so the reviewer sees the effect.
 
@@ -575,7 +575,7 @@ Changing a default will break tests that check exact scores (e.g. `MatchingApiTe
 - **Access checks in the controller.** `ProjectMatchingService` doesn't check who's asking. Before showing candidates: owner (`CallerIsOwner`) or admin (`Policies.Admin`), otherwise `Forbid()`.
 - **Load the whole graph, including groups and disabled skills.** Use `ISkillGraphProvider`. A graph built from enabled skills only would break matching: siblings and groups run through skills users can't pick, and `SkillGraph` refuses links to ids it doesn't know.
 - **Don't filter matching on `IsEnabled`.** Disabling a skill must not change existing projects' scores (design decision 11). `IsEnabled AND IsActive` is a search filter only.
-- **Privacy rules for matching** (SAT 3, R10): never return hidden profiles (`IsVisible = false`), locked-out accounts or non-students; answer them with the same 404 as an unknown user. Only confirmed Offered skills count (not LookingFor, not unconfirmed course suggestions). `ProjectMatchingService` does this; if you query users yourself, you must too.
+- **Privacy rules for matching** (SAT 3, R10): never return hidden profiles (`IsVisible = false`) or non-students; answer them with the same 404 as an unknown user. Don't filter on lockout: anyone can trigger one with 5 wrong passwords (design decision 13). Only confirmed Offered skills count (not LookingFor, not unconfirmed course suggestions). `ProjectMatchingService` does this; if you query users yourself, you must too.
 - **No e-mails in DTOs** (dev rule 6, R10, SAT 5). Use `PublicProfileDto` for other users. E-mail is only visible after an accepted contact request.
 - **DTOs in, DTOs out.** Never return an entity (`User`, `Skill`, …) from a controller.
 - **Validate input on the server** with attributes on the request DTO (`[Required]`, `[StringLength]`, `[Range]`), even if Angular validates too.
@@ -601,7 +601,7 @@ The app checks for a new import at most once a minute. Wait a minute, or restart
 - Does the student have **confirmed Offered** skills? LookingFor and unconfirmed (`IsConfirmed = 0`) skills don't count.
 - Is there any relationship? A project skill with no shared parent, group or essential relation to any of the student's skills scores 0 (`kind: "None"`). Read the `explanation`: *"No matching skill for …"*.
 - Students with score 0 are left out of the candidates list on purpose. Use `/candidates/{userId}` to see their per-skill explanation.
-- A student missing from the list entirely may be hidden, locked out, not a student, or the project's owner.
+- A student missing from the list entirely may be hidden, not a student, or the project's owner.
 
 **I get 403 on `/candidates`.**
 Only the project's owner and admins may see candidates. Check that you're logged in as `Project.OwnerId`, or that your account has `Role = 'Admin'`. A locked-out admin also gets 403. 401 instead of 403 means you're not logged in (or the cookie expired): log in again with `POST /login?useCookies=true`.

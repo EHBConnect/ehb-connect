@@ -113,7 +113,6 @@ namespace ehb_connect.Server.Tests.TestSupport
         string Carol,
         string Dave,
         string Hidden,
-        string Locked,
         string Admin,
         string LockedAdmin,
         string Promoted,
@@ -160,15 +159,9 @@ namespace ehb_connect.Server.Tests.TestSupport
             var carol = await AddUser("Carol");
             var dave = await AddUser("Dave");
             var hidden = await AddUser("Hidden", visible: false);
-            var locked = await AddUser("Locked");
             var admin = await AddUser("Admin", role: "Admin");
             var lockedAdmin = await AddUser("LockedAdmin", role: "Admin");
             var promoted = await AddUser("Promoted");
-
-            // Locked for good.
-            var lockedUser = await users.FindByIdAsync(locked);
-            await users.SetLockoutEnabledAsync(lockedUser!, true);
-            await users.SetLockoutEndDateAsync(lockedUser!, DateTimeOffset.MaxValue);
 
             var project = new Project
             {
@@ -185,7 +178,7 @@ namespace ehb_connect.Server.Tests.TestSupport
             db.ProjectSkills.Add(new ProjectSkill { ProjectId = project.ProjectId, SkillId = skills.CSharp, IsRequired = false });
 
             // Would all rank first if the privacy rules didn't exclude them.
-            foreach (var excluded in new[] { owner, hidden, locked, admin })
+            foreach (var excluded in new[] { owner, hidden, admin })
             {
                 Offer(excluded, skills.PostgreSql, SkillLevel.Expert);
                 Offer(excluded, skills.CSharp, SkillLevel.Expert);
@@ -207,7 +200,7 @@ namespace ehb_connect.Server.Tests.TestSupport
 
             await db.SaveChangesAsync();
 
-            return new TestPeople(owner, alice, bob, carol, dave, hidden, locked, admin, lockedAdmin, promoted,
+            return new TestPeople(owner, alice, bob, carol, dave, hidden, admin, lockedAdmin, promoted,
                 project.ProjectId, emptyProject.ProjectId);
         }
     }

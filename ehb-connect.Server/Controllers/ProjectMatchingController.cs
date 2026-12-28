@@ -50,7 +50,7 @@ namespace ehb_connect.Server.Controllers
         }
 
         // Students ranked for a project: the project's owner and admins only (ASVS 8.2.2, R04, R10).
-        // Hidden profiles and deactivated accounts never appear (SAT 3); the owner is left out.
+        // Hidden profiles never appear (SAT 3); the owner is left out.
         // Public profile fields only, no e-mail (R10, SAT 5); max 50 per call (R15).
 
         [HttpGet("candidates")]
@@ -67,7 +67,7 @@ namespace ehb_connect.Server.Controllers
         }
 
         // One student against one project, for the project's owner and admins.
-        // A hidden, deactivated or non-student profile answers exactly like a user that doesn't exist (SAT 3).
+        // A hidden or non-student profile answers exactly like a user that doesn't exist (SAT 3).
 
         [HttpGet("candidates/{userId}")]
         public async Task<IActionResult> GetCandidate(int projectId, string userId, CancellationToken cancellationToken)

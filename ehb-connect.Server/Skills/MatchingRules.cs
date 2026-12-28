@@ -26,13 +26,6 @@ namespace ehb_connect.Server.Skills
                 .Take(take)
                 .ToList();
         }
-
-        /// <summary>
-        /// Same rule as Identity's UserManager.IsLockedOutAsync. A locked-out account (failed
-        /// logins, or locked by an admin in the database) must not show up in matching.
-        /// </summary>
-        public static bool IsLockedOut(bool lockoutEnabled, DateTimeOffset? lockoutEnd, DateTimeOffset now) =>
-            lockoutEnabled && lockoutEnd is { } end && end >= now;
     }
 
     /// <summary>Turns a matcher result into the response DTO. Pure, so it's unit tested.</summary>

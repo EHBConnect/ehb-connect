@@ -35,29 +35,6 @@ namespace ehb_connect.Server.Tests
 
             Assert.Equal(["s10", "s09", "s08"], ranked.Select(c => c.Student.Id));
         }
-
-        public static TheoryData<bool, DateTimeOffset?, bool> LockoutCases()
-        {
-            var now = new DateTimeOffset(2027, 1, 1, 12, 0, 0, TimeSpan.Zero);
-            return new TheoryData<bool, DateTimeOffset?, bool>
-            {
-                { true, null, false },
-                { true, now.AddMinutes(-1), false },
-                { true, now, true },
-                { true, now.AddMinutes(15), true },
-                { true, DateTimeOffset.MaxValue, true }, // locked for good
-                { false, DateTimeOffset.MaxValue, false }, // lockout switched off: Identity ignores the end date too
-            };
-        }
-
-        [Theory]
-        [MemberData(nameof(LockoutCases))]
-        public void Lockout_follows_the_Identity_rule(bool lockoutEnabled, DateTimeOffset? lockoutEnd, bool expected)
-        {
-            var now = new DateTimeOffset(2027, 1, 1, 12, 0, 0, TimeSpan.Zero);
-
-            Assert.Equal(expected, CandidateRanking.IsLockedOut(lockoutEnabled, lockoutEnd, now));
-        }
     }
 
     public class MatchDtoMapperTests

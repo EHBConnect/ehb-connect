@@ -20,18 +20,15 @@ namespace ehb_connect.Server.Skills
         private readonly ApplicationDbContext _db;
         private readonly ISkillGraphProvider _graphs;
         private readonly IMatchingService _matcher;
-        private readonly TimeProvider _time;
 
         public ProjectMatchingService(
             ApplicationDbContext db,
             ISkillGraphProvider graphs,
-            IMatchingService matcher,
-            TimeProvider time)
+            IMatchingService matcher)
         {
             _db = db;
             _graphs = graphs;
             _matcher = matcher;
-            _time = time;
         }
 
         /// <summary>Null when the project doesn't exist.</summary>
@@ -58,26 +55,17 @@ namespace ehb_connect.Server.Skills
 
         /// <summary>
         /// One student, for the project owner. Null when the student doesn't exist OR may not be matched
-        /// (hidden, deactivated, not a student): the caller can't tell those apart (SAT 3).
+        /// (hidden, not a student): the caller can't tell those apart (SAT 3).
         /// </summary>
         public async Task<MatchDto?> MatchCandidateAsync(int projectId, string studentId, CancellationToken cancellationToken)
         {
-            var row = await VisibleStudents()
+            var profile = await VisibleStudents()
                 .Where(u => u.Id == studentId)
-                .Select(u => new
-                {
-                    Profile = new PublicProfileDto(
-                        u.Id, u.FirstName, u.LastName, u.Campus, u.Programme, u.Bio, u.Availability, u.ProfileUpdatedAt),
-                    u.LockoutEnabled,
-                    u.LockoutEnd
-                })
+                .Select(u => new PublicProfileDto(
+                    u.Id, u.FirstName, u.LastName, u.Campus, u.Programme, u.Bio, u.Availability, u.ProfileUpdatedAt))
                 .FirstOrDefaultAsync(cancellationToken);
 
-            if (row is null || CandidateRanking.IsLockedOut(row.LockoutEnabled, row.LockoutEnd, _time.GetUtcNow()))
-            {
-                return null;
-            }
-            return await MatchOneAsync(projectId, row.Profile, cancellationToken);
+            return profile is null ? null : await MatchOneAsync(projectId, profile, cancellationToken);
         }
 
         /// <summary>
@@ -95,13 +83,8 @@ namespace ehb_connect.Server.Skills
             var pool = CandidatePool(project);
 
             var students = await pool
-                .Select(u => new
-                {
-                    Profile = new PublicProfileDto(
-                        u.Id, u.FirstName, u.LastName, u.Campus, u.Programme, u.Bio, u.Availability, u.ProfileUpdatedAt),
-                    u.LockoutEnabled,
-                    u.LockoutEnd
-                })
+                .Select(u => new PublicProfileDto(
+                    u.Id, u.FirstName, u.LastName, u.Campus, u.Programme, u.Bio, u.Availability, u.ProfileUpdatedAt))
                 .ToListAsync(cancellationToken);
 
             var skillRows = await _db.UserSkills.AsNoTracking()
@@ -113,14 +96,11 @@ namespace ehb_connect.Server.Skills
                 .ToDictionary(g => g.Key, g => g.Select(s => ToStudentSkill(s.SkillId, s.Level)).ToList());
 
             var graph = await _graphs.GetGraphAsync(cancellationToken);
-            var now = _time.GetUtcNow();
 
-            // Lockout is checked here, not in SQL: same rule as Identity, in one place (CandidateRanking.IsLockedOut).
             var scored = students
-                .Where(s => !CandidateRanking.IsLockedOut(s.LockoutEnabled, s.LockoutEnd, now))
                 .Select(s => new ScoredCandidate(
-                    s.Profile,
-                    _matcher.Match(graph, skillsByStudent.GetValueOrDefault(s.Profile.Id) ?? [], requirements)));
+                    s,
+                    _matcher.Match(graph, skillsByStudent.GetValueOrDefault(s.Id) ?? [], requirements)));
 
             var ranked = CandidateRanking.Rank(scored, take);
             return new CandidateRankingDto(
@@ -142,7 +122,8 @@ namespace ehb_connect.Server.Skills
             return MatchDtoMapper.ToDto(projectId, student, result, graph, requirements);
         }
 
-        // Only students with a visible profile can be matched (SAT 3, R10). Lockout is checked afterwards.
+        // Only students with a visible profile can be matched (SAT 3, R10). A lockout doesn't count: it only
+        // means failed logins, so anyone could hide a student by guessing passwords (design decision 13).
         private IQueryable<User> VisibleStudents() =>
             _db.Users.Where(u => u.IsVisible && u.Role == Roles.Student);
 

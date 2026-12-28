@@ -39,13 +39,12 @@ namespace ehb_connect.Server.Tests.Api
         }
 
         [Fact]
-        public async Task Hidden_locked_out_and_non_student_profiles_and_the_owner_are_never_ranked()
+        public async Task Hidden_and_non_student_profiles_and_the_owner_are_never_ranked()
         {
             var ids = (await RankingAsOwnerAsync()).Candidates.Select(c => c.Student.Id).ToList();
 
             // Each of these offers PostgreSQL and C# at Expert level: they'd rank first otherwise.
             Assert.DoesNotContain(_api.People.Hidden, ids);  // SAT 3
-            Assert.DoesNotContain(_api.People.Locked, ids);  // deactivated account
             Assert.DoesNotContain(_api.People.Admin, ids);   // not a student
             Assert.DoesNotContain(_api.People.Owner, ids);   // their own project
             Assert.DoesNotContain(_api.People.Dave, ids);    // only LookingFor / unconfirmed skills
@@ -160,12 +159,12 @@ namespace ehb_connect.Server.Tests.Api
         }
 
         [Fact]
-        public async Task Hidden_locked_out_non_student_and_unknown_profiles_answer_the_same_404()
+        public async Task Hidden_non_student_and_unknown_profiles_answer_the_same_404()
         {
             var client = await _api.LoginAsync("Owner");
             var bodies = new List<string>();
 
-            foreach (var id in new[] { _api.People.Hidden, _api.People.Locked, _api.People.Admin, "no-such-user" })
+            foreach (var id in new[] { _api.People.Hidden, _api.People.Admin, "no-such-user" })
             {
                 var response = await client.GetAsync(Candidates() + "/" + id);
                 Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -173,6 +172,28 @@ namespace ehb_connect.Server.Tests.Api
             }
 
             Assert.Single(bodies.Distinct());
+        }
+
+        [Fact]
+        public async Task Wrong_passwords_lock_the_login_but_never_hide_the_student_from_matching()
+        {
+            // Anyone can lock an account by guessing five times (R01), so a lockout must not affect matching.
+            // Carol: no other test in this class logs in as Carol.
+            var attacker = _api.Anonymous();
+            for (var attempt = 0; attempt < 5; attempt++)
+            {
+                await attacker.PostAsJsonAsync("/login?useCookies=true",
+                    new { email = TestPeople.Email("Carol"), password = "wrong-" + _api.Password });
+            }
+            var login = await attacker.PostAsJsonAsync("/login?useCookies=true",
+                new { email = TestPeople.Email("Carol"), password = _api.Password });
+            Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode); // really locked: the right password is refused too
+
+            var ranking = await RankingAsOwnerAsync();
+            Assert.Contains(_api.People.Carol, ranking.Candidates.Select(c => c.Student.Id));
+
+            var owner = await _api.LoginAsync("Owner");
+            Assert.Equal(HttpStatusCode.OK, (await owner.GetAsync(Candidates() + "/" + _api.People.Carol)).StatusCode);
         }
 
         [Fact]
