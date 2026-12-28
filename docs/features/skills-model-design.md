@@ -14,7 +14,7 @@ Skills are the core of the matching system. A flat list of skill names only supp
 | 4 | Occupations | **Import now**, decide later how matching uses them |
 | 5 | First load | **API importer** (automatable, pinned to v1.2.0, cached on disk). No CSV |
 | 6 | Architecture | **Matcher as a separate pure class library + test project.** Models stay in `ehb-connect.Server` for now; extracting a data project is a later, team-coordinated refactor. See Architecture |
-| 7 | "LookingFor" | **Keep it.** `UserSkill.Intent` = Offered / LookingFor (renamed from the old `SkillType` to avoid clashing with ESCO's skill/knowledge type). Still kept on purpose after #57 removed `UserSkill.Type` from `main` (confirmed 2026-12-28); matching ignores LookingFor for now |
+| 7 | "LookingFor" | Kept in the model, not exposed: every UserSkill defaults to Offered; no endpoint, DTO or UI sets LookingFor, and matching only uses Offered. To be decided by the team when skill exchange comes up; enabling it needs no migration. |
 | 8 | Occupations that disappear from ESCO | **Deactivate, like skills.** `Occupation` gets `IsActive` + `LastSyncedAt`; never deleted |
 | 9 | Links that disappear from ESCO | **Link tables mirror ESCO.** Hierarchy, relations, labels, collections and occupation skills that ESCO dropped are removed (only rows where both ends are ESCO items). Skills and occupations themselves are never deleted |
 | 10 | Where the importer code lives | **Separate pure library `ehb-connect.Esco`** (download, cache, parsing, dedup, sync plan) + `ehb-connect.Esco.Tests`. Server only runs the command and applies the plan with EF. See ESCO importer |
