@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Identity;
 
 namespace ehb_connect.Server.Authorization
 {
-    /// <summary>The signed-in user must be an admin with an active account.</summary>
+    /// <summary>The signed-in user must be an admin.</summary>
     public sealed class AdminRequirement : IAuthorizationRequirement
     {
     }
@@ -12,7 +12,8 @@ namespace ehb_connect.Server.Authorization
     /// <summary>
     /// Checks <see cref="AdminRequirement"/> against the database, the same source of truth as
     /// UserController: <see cref="User.Role"/> is a column, not a claim in the cookie, so an admin
-    /// whose role is taken away loses access on their next request (R05).
+    /// whose role is taken away loses access on their next request (R05). A lockout isn't checked: it only
+    /// means failed logins, so anyone could block an admin by guessing passwords (design decision 15).
     /// </summary>
     public sealed class AdminRequirementHandler : AuthorizationHandler<AdminRequirement>
     {
@@ -28,13 +29,6 @@ namespace ehb_connect.Server.Authorization
             // User id from the validated cookie (dev rule 2); null for an anonymous or unknown user.
             var user = await _userManager.GetUserAsync(context.User);
             if (user is null || user.Role != Roles.Admin)
-            {
-                return;
-            }
-
-            // A lockout only blocks new logins: an existing cookie keeps working until it expires
-            // (ASVS 7.4.2 is not met yet). So a locked-out admin is refused here.
-            if (await _userManager.IsLockedOutAsync(user))
             {
                 return;
             }

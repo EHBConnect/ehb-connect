@@ -565,7 +565,7 @@ The values are checked at startup: a score outside 0–1 or a weight ≤ 0 stops
 
 ```powershell
 dotnet test ehb-connect.Matching.Tests/ehb-connect.Matching.Tests.csproj                        # the algorithm (65 tests)
-dotnet test ehb-connect.Server.Tests/ehb-connect.Server.Tests.csproj -p:SkipClientBuild=true     # API, cache, privacy (94 tests)
+dotnet test ehb-connect.Server.Tests/ehb-connect.Server.Tests.csproj -p:SkipClientBuild=true     # API, cache, privacy (95 tests)
 ```
 Changing a default will break tests that check exact scores (e.g. `MatchingApiTests.The_owner_gets_students_ranked_by_score` expects 1.0, 0.5, 0.367). That's intended: update the expected values in the same PR, so the reviewer sees the effect.
 
@@ -575,7 +575,7 @@ Changing a default will break tests that check exact scores (e.g. `MatchingApiTe
 - **Access checks in the controller.** `ProjectMatchingService` doesn't check who's asking. Before showing candidates: owner (`CallerIsOwner`) or admin (`Policies.Admin`), otherwise `Forbid()`.
 - **Load the whole graph, including groups and disabled skills.** Use `ISkillGraphProvider`. A graph built from enabled skills only would break matching: siblings and groups run through skills users can't pick, and `SkillGraph` refuses links to ids it doesn't know.
 - **Don't filter matching on `IsEnabled`.** Disabling a skill must not change existing projects' scores (design decision 11). `IsEnabled AND IsActive` is a search filter only.
-- **Privacy rules for matching** (SAT 3, R10): never return hidden profiles (`IsVisible = false`) or non-students; answer them with the same 404 as an unknown user. Don't filter on lockout: anyone can trigger one with 5 wrong passwords (design decision 13). Only confirmed Offered skills count (not LookingFor, not unconfirmed course suggestions). `ProjectMatchingService` does this; if you query users yourself, you must too.
+- **Privacy rules for matching** (SAT 3, R10): never return hidden profiles (`IsVisible = false`) or non-students; answer them with the same 404 as an unknown user. Don't filter on lockout: anyone can trigger one with 5 wrong passwords (design decision 15). Only confirmed Offered skills count (not LookingFor, not unconfirmed course suggestions). `ProjectMatchingService` does this; if you query users yourself, you must too.
 - **No e-mails in DTOs** (dev rule 6, R10, SAT 5). Use `PublicProfileDto` for other users. E-mail is only visible after an accepted contact request.
 - **DTOs in, DTOs out.** Never return an entity (`User`, `Skill`, …) from a controller.
 - **Validate input on the server** with attributes on the request DTO (`[Required]`, `[StringLength]`, `[Range]`), even if Angular validates too.
@@ -604,4 +604,4 @@ The app checks for a new import at most once a minute. Wait a minute, or restart
 - A student missing from the list entirely may be hidden, not a student, or the project's owner.
 
 **I get 403 on `/candidates`.**
-Only the project's owner and admins may see candidates. Check that you're logged in as `Project.OwnerId`, or that your account has `Role = 'Admin'`. A locked-out admin also gets 403. 401 instead of 403 means you're not logged in (or the cookie expired): log in again with `POST /login?useCookies=true`.
+Only the project's owner and admins may see candidates. Check that you're logged in as `Project.OwnerId`, or that your account has `Role = 'Admin'`. 401 instead of 403 means you're not logged in (or the cookie expired): log in again with `POST /login?useCookies=true`.

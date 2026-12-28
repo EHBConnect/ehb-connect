@@ -115,6 +115,7 @@ namespace ehb_connect.Server.Tests.TestSupport
         string Hidden,
         string Admin,
         string LockedAdmin,
+        string DeletedAdmin,
         string Promoted,
         int ProjectId,
         int ProjectWithoutSkillsId)
@@ -161,6 +162,7 @@ namespace ehb_connect.Server.Tests.TestSupport
             var hidden = await AddUser("Hidden", visible: false);
             var admin = await AddUser("Admin", role: "Admin");
             var lockedAdmin = await AddUser("LockedAdmin", role: "Admin");
+            var deletedAdmin = await AddUser("DeletedAdmin", role: "Admin");
             var promoted = await AddUser("Promoted");
 
             var project = new Project
@@ -200,7 +202,7 @@ namespace ehb_connect.Server.Tests.TestSupport
 
             await db.SaveChangesAsync();
 
-            return new TestPeople(owner, alice, bob, carol, dave, hidden, admin, lockedAdmin, promoted,
+            return new TestPeople(owner, alice, bob, carol, dave, hidden, admin, lockedAdmin, deletedAdmin, promoted,
                 project.ProjectId, emptyProject.ProjectId);
         }
     }

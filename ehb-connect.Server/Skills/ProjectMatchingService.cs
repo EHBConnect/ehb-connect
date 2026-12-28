@@ -123,7 +123,7 @@ namespace ehb_connect.Server.Skills
         }
 
         // Only students with a visible profile can be matched (SAT 3, R10). A lockout doesn't count: it only
-        // means failed logins, so anyone could hide a student by guessing passwords (design decision 13).
+        // means failed logins, so anyone could hide a student by guessing passwords (design decision 15).
         private IQueryable<User> VisibleStudents() =>
             _db.Users.Where(u => u.IsVisible && u.Role == Roles.Student);
 

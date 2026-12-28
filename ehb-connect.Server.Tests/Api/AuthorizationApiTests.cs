@@ -1,9 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
-using ehb_connect.Server.Models;
 using ehb_connect.Server.Tests.TestSupport;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace ehb_connect.Server.Tests.Api
 {
@@ -78,23 +75,39 @@ namespace ehb_connect.Server.Tests.Api
         }
 
         [Fact]
-        public async Task A_locked_out_admin_loses_admin_rights_although_the_cookie_still_works()
+        public async Task Wrong_passwords_lock_the_login_but_never_block_a_logged_in_admin()
         {
             var client = await _api.LoginAsync("LockedAdmin");
             var body = new { skillIds = new[] { _api.Skills.Sql }, isEnabled = true };
+
+            // Anyone can lock an account by guessing five times (R01): that must not take admin rights away.
+            var attacker = _api.Anonymous();
+            for (var attempt = 0; attempt < 5; attempt++)
+            {
+                await attacker.PostAsJsonAsync("/login?useCookies=true",
+                    new { email = TestPeople.Email("LockedAdmin"), password = "wrong-" + _api.Password });
+            }
+            var login = await attacker.PostAsJsonAsync("/login?useCookies=true",
+                new { email = TestPeople.Email("LockedAdmin"), password = _api.Password });
+            Assert.Equal(HttpStatusCode.Unauthorized, login.StatusCode); // really locked: the right password is refused too
+
+            Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/admin/skills/enabled", body)).StatusCode);
+        }
+
+        [Fact]
+        public async Task A_deleted_admin_loses_the_session_on_the_next_request()
+        {
+            // Why the Admin policy needs no account check of its own: the security stamp is checked on every
+            // request (R03), and a deleted account has none (ASVS 7.4.2).
+            var client = await _api.LoginAsync("DeletedAdmin");
+            var body = new { skillIds = new[] { _api.Skills.Sql }, isEnabled = true };
             Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync("/api/admin/skills/enabled", body)).StatusCode);
 
-            // A lockout without a new security stamp: the cookie stays valid (ASVS 7.4.2 not met yet).
-            await _api.WithDbAsync(async (_, services) =>
-            {
-                var users = services.GetRequiredService<UserManager<User>>();
-                var admin = await users.FindByIdAsync(_api.People.LockedAdmin);
-                await users.SetLockoutEnabledAsync(admin!, true);
-                return await users.SetLockoutEndDateAsync(admin!, DateTimeOffset.MaxValue);
-            });
+            var otherAdmin = await _api.LoginAsync("Admin");
+            Assert.Equal(HttpStatusCode.OK, (await otherAdmin.DeleteAsync("/api/user/" + _api.People.DeletedAdmin)).StatusCode);
 
-            Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/skills/search?q=sql")).StatusCode); // still logged in
-            Assert.Equal(HttpStatusCode.Forbidden, (await client.PutAsJsonAsync("/api/admin/skills/enabled", body)).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await client.PutAsJsonAsync("/api/admin/skills/enabled", body)).StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, (await client.GetAsync("/api/skills/search?q=sql")).StatusCode);
         }
 
         private Task<int> SetRoleAsync(string userId, string role) =>
