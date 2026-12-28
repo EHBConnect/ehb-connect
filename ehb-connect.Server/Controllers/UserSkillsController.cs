@@ -13,9 +13,7 @@ namespace ehb_connect.Server.Controllers
     [Route("api/[controller]")]
     [ApiController]
     [Authorize]
-    // nagaan of gebruiker is ingelogd
     public class UserSkillsController : ControllerBase
-    //Deze controller zorgt ervoor dat gebruikers hun eigen competenties kunnen beheren.
     {
         private readonly ApplicationDbContext _context;
 
@@ -24,13 +22,12 @@ namespace ehb_connect.Server.Controllers
             _context = context;
         }
 
-        // Helper voor ophalen authenticated user's ID
-        // nagaan of gebruiker is ingelogd
+        // ID van de ingelogde gebruiker ophalen
         private string? GetCurrentUserId() =>
             User.FindFirstValue(ClaimTypes.NameIdentifier);
 
         // GET: api/userskills
-        // Ophalen van alle skills van de huidige gebruiker 
+        // Ophalen van persoonlijke, bevestigde Offered-skills
         [HttpGet]
         public async Task<IActionResult> GetMySkills()
         {
@@ -40,12 +37,17 @@ namespace ehb_connect.Server.Controllers
                 return Unauthorized();
 
             var skills = await _context.UserSkills
-                .Where(us => us.UserId == currentUserId)
+                .AsNoTracking()
+                .Where(us =>
+                    us.UserId == currentUserId &&
+                    us.Intent == SkillIntent.Offered &&
+                    us.IsConfirmed)
                 .OrderBy(us => us.Skill.Name)
                 .Select(us => new UserSkillResponseDto
                 {
                     SkillId = us.SkillId,
                     Name = us.Skill.Name,
+                    NameNl = us.Skill.NameNl,
                     Level = us.Level
                 })
                 .ToListAsync();
@@ -54,7 +56,7 @@ namespace ehb_connect.Server.Controllers
         }
 
         // POST: api/userskills
-        // Voegt skill toe aan user profile 
+        // Persoonlijke skill toevoegen
         [HttpPost]
         public async Task<IActionResult> AddSkill(
             [FromBody] CreateUserSkillDto dto)
@@ -64,19 +66,24 @@ namespace ehb_connect.Server.Controllers
             if (currentUserId == null)
                 return Unauthorized();
 
-            // Nagaan of skill al bestaat 
+            // Controleren of de skill selecteerbaar is
             var skill = await _context.Skills
-                .FindAsync(dto.SkillId);
+                .AsNoTracking()
+                .FirstOrDefaultAsync(s =>
+                    s.SkillId == dto.SkillId &&
+                    s.IsActive &&
+                    s.IsEnabled &&
+                    s.Kind == SkillKind.Skill);
 
             if (skill == null)
             {
                 return NotFound(new
                 {
-                    message = "Skill not found."
+                    message = "Selectable skill not found."
                 });
             }
 
-            // Nagaan of user skill al heeft  
+            // Controleren op dubbele persoonlijke skills
             var alreadyExists = await _context.UserSkills
                 .AnyAsync(us =>
                     us.UserId == currentUserId &&
@@ -86,16 +93,19 @@ namespace ehb_connect.Server.Controllers
             {
                 return Conflict(new
                 {
-                    message = "You already have this skill."
+                    message = "This skill already exists on your profile."
                 });
             }
 
-            // Creeert persoonlijke skill
+            // Zelf aangegeven en bevestigde skill
             var userSkill = new UserSkill
             {
                 UserId = currentUserId,
                 SkillId = dto.SkillId,
-                Level = dto.Level
+                Level = dto.Level,
+                Intent = SkillIntent.Offered,
+                Source = UserSkillSource.SelfDeclared,
+                IsConfirmed = true
             };
 
             _context.UserSkills.Add(userSkill);
@@ -110,7 +120,7 @@ namespace ehb_connect.Server.Controllers
             {
                 return Conflict(new
                 {
-                    message = "You already have this skill."
+                    message = "This skill already exists on your profile."
                 });
             }
 
@@ -118,12 +128,13 @@ namespace ehb_connect.Server.Controllers
             {
                 SkillId = skill.SkillId,
                 Name = skill.Name,
+                NameNl = skill.NameNl,
                 Level = userSkill.Level
             });
         }
 
         // PUT: api/userskills/5
-        // updaten van niveau van skill
+        // Niveau van een persoonlijke skill aanpassen
         [HttpPut("{skillId:int}")]
         public async Task<IActionResult> UpdateSkill(
             int skillId,
@@ -137,12 +148,13 @@ namespace ehb_connect.Server.Controllers
             var userSkill = await _context.UserSkills
                 .FirstOrDefaultAsync(us =>
                     us.UserId == currentUserId &&
-                    us.SkillId == skillId);
+                    us.SkillId == skillId &&
+                    us.Intent == SkillIntent.Offered &&
+                    us.IsConfirmed);
 
             if (userSkill == null)
                 return NotFound();
 
-            // Updaten skill level
             userSkill.Level = dto.Level;
 
             await _context.SaveChangesAsync();
@@ -151,7 +163,7 @@ namespace ehb_connect.Server.Controllers
         }
 
         // DELETE: api/userskills/5
-        // Verwijderen persoonlijke skill
+        // Persoonlijke skill verwijderen
         [HttpDelete("{skillId:int}")]
         public async Task<IActionResult> DeleteSkill(int skillId)
         {
@@ -163,7 +175,9 @@ namespace ehb_connect.Server.Controllers
             var userSkill = await _context.UserSkills
                 .FirstOrDefaultAsync(us =>
                     us.UserId == currentUserId &&
-                    us.SkillId == skillId);
+                    us.SkillId == skillId &&
+                    us.Intent == SkillIntent.Offered &&
+                    us.IsConfirmed);
 
             if (userSkill == null)
                 return NotFound();
@@ -176,4 +190,3 @@ namespace ehb_connect.Server.Controllers
         }
     }
 }
-
