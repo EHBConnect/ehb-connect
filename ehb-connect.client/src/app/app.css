@@ -36,3 +36,11 @@ main {
     width: 100%;
   }
 }
+
+.session-notice {
+  margin: 0;
+  padding: 12px 20px;
+  background: #fff3cd;
+  color: #664d03;
+  text-align: center;
+}

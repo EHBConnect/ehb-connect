@@ -9,10 +9,11 @@ import { FindProjects } from './pages/find-projects/find-projects';
 import { Welcome } from './pages/welcome/welcome';
 import { Login } from './pages/login/login';
 import { Register } from './pages/register/register';
+import { authGuard } from './guards/auth.guard';
 
 //Routes naar de verschillende views
 
-const routes: Routes = [
+export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
@@ -31,28 +32,17 @@ const routes: Routes = [
     component: Register
   },
   {
-    path: 'overview',
-    component: Overview
-  },
-  {
-    path: 'find-projects',
-    component: FindProjects
-  },
-  {
-    path: 'skill-exchange',
-    component: SkillExchange
-  },
-  {
-    path: 'project-matches',
-    component: ProjectMatches
-  },
-  {
-    path: 'messages',
-    component: Messages
-  },
-  {
-    path: 'profile',
-    component: Profile
+    // All new private pages belong inside this protected group.
+    path: '',
+    canActivateChild: [authGuard],
+    children: [
+      { path: 'overview', component: Overview },
+      { path: 'find-projects', component: FindProjects },
+      { path: 'skill-exchange', component: SkillExchange },
+      { path: 'project-matches', component: ProjectMatches },
+      { path: 'messages', component: Messages },
+      { path: 'profile', component: Profile }
+    ]
   },
   {
     path: '**',
