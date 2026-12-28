@@ -97,12 +97,12 @@
                type="password"
                formControlName="password"
                autocomplete="new-password"
-               placeholder="Minstens 8 tekens" />
+               placeholder="Minstens 12 tekens" />
 
         @if (submitted &&
         form.controls.password.invalid) {
         <small class="error">
-          Het wachtwoord moet minstens 8 tekens bevatten.
+          Het wachtwoord moet minstens 12 en 128 tekens bevatten.
         </small>
         }
       </div>

@@ -16,7 +16,6 @@ export interface RegisterRequest {
 //what the backend answers back (a message + the new user id)
 export interface RegisterResponse {
   message: string;
-  userId: string;
 }
 
 //this is a service we can use anywhere in the app

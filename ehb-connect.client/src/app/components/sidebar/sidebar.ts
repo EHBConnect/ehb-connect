@@ -14,9 +14,19 @@ export class Sidebar {
     private router: Router
   ) { }
 
-  logout() {
-    this.auth.logout().subscribe({
-      next: () => this.router.navigate(['/login'])
-    });
-  }
-}
+  logout(): void {
+  this.auth.logout().subscribe({
+    next: () => this.router.navigate(['/login']),
+    error: (err) => {
+      if (err.status === 401) {
+        // Sessie al verlopen → toch naar login
+        this.router.navigate(['/login']);
+      } else {
+        // Netwerk- of serverfout
+        alert('Uitloggen is mislukt. Controleer je internetverbinding en probeer opnieuw.');
+        // Optioneel: toon een melding aan de gebruiker
+        console.error('Logout mislukt', err);
+      }
+    }
+  });
+}}

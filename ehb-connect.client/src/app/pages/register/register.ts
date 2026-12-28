@@ -45,7 +45,8 @@ export class Register {
       ]],
       password: ['', [
         Validators.required,
-        Validators.minLength(8)
+        Validators.minLength(12),
+        Validators.maxLength(128)
       ]],
       confirmPassword: ['', [
         Validators.required
