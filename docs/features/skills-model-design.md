@@ -14,7 +14,8 @@ Skills are the core of the matching system. A flat list of skill names only supp
 | 4 | Occupations | **Import now**, decide later how matching uses them |
 | 5 | First load | **API importer** (automatable, pinned to v1.2.0, cached on disk). No CSV |
 | 6 | Architecture | **Matcher as a separate pure class library + test project.** Models stay in `ehb-connect.Server` for now; extracting a data project is a later, team-coordinated refactor. See Architecture |
-| 7 | "LookingFor" | **Keep it.** `UserSkill.Intent` = Offered / LookingFor (renamed from the old `SkillType` to avoid clashing with ESCO's skill/knowledge type) |
+| 7 | "LookingFor" | **Keep it.** `UserSkill.Intent` = Offered / LookingFor (renamed from the old `SkillType` to avoid clashing with ESCO's skill/knowledge type). Still kept on purpose after #57 removed `UserSkill.Type` from `main` (confirmed 2026-12-28); matching ignores LookingFor for now |
+| 8 | Occupations that disappear from ESCO | **Deactivate, like skills.** `Occupation` gets `IsActive` + `LastSyncedAt`; never deleted |
 
 ## What ESCO gives us (checked against the live API, v1.2.0)
 - **13,939 skills** in total.
@@ -63,7 +64,7 @@ The matcher needs the skill graph and user data, so a separate service would mea
 | `SkillLabel` | SkillId, Label, Language, IsPreferred | Synonyms for search ("MSSQL" finds "SQL Server") |
 | `SkillHierarchy` | ParentSkillId, ChildSkillId, Type (BroaderSkill / BroaderGroup) | The tree. A skill can have more than one parent |
 | `SkillRelation` | FromSkillId, ToSkillId, Type (Essential / Optional) | Skill-to-skill dependencies |
-| `Occupation` | OccupationId, EscoUri, Name, NameNl | ESCO roles |
+| `Occupation` | OccupationId, EscoUri, Name, NameNl, IsActive, LastSyncedAt | ESCO roles. Deactivated, never deleted (decision 8) |
 | `OccupationSkill` | OccupationId, SkillId, IsEssential | Which skills belong together in a role |
 | `SkillCollection` | SkillId, Collection (Digital, Transversal, …) | Curation helper |
 
@@ -83,6 +84,24 @@ Self-referencing link tables (`SkillHierarchy`, `SkillRelation`) use restricted 
 | `CourseSkill` | CourseId, SkillId, Confidence | Result of the ECTS → ESCO mapping |
 
 `CourseSkill` gives (a) the first set of enabled skills, and (b) suggested user skills: a student who passed *Data Essentials* is offered SQL (`Source = Course`, `IsConfirmed = false` until they accept).
+
+## Migration
+One migration, `SkillsModel`, on top of `UpdateProjectModels` (#63). It covers the model changes of all three skills PRs. Apply it with `dotnet ef database update --project ehb-connect.Server`.
+
+EF's scaffold was edited by hand, so rows that already exist keep their meaning:
+
+| Change | Existing rows |
+|---|---|
+| `SkillLevel` gets a fourth level: Expert moves from 3 to 4, and 3 now means Advanced | `UserSkill` and `ProjectSkill` levels 3 become 4 |
+| `ProjectSkill.RequiredLevel` becomes `MinLevel` (nullable) | Renamed, so values are kept. 0 ("not set") becomes null (no minimum) |
+| New `Skill` columns | `Kind` = Skill, `Source` = EhB, active and enabled, so they stay pickable. New skills still start disabled |
+| New `UserSkill` columns | `Intent` = Offered, `Source` = SelfDeclared, confirmed |
+| New `ProjectSkill` columns | Required, no `Weight` (the matcher's default) |
+| `Skill.Category` dropped | **The data is lost**, on purpose (key design choice 5) |
+
+- A `UserSkill` whose `Level` isn't 1–4 stops the migration (check constraint) and everything rolls back. The app never wrote such rows; fix them by hand.
+- **Rolling back** (`Down`) also loses data: LookingFor rows are deleted, Advanced becomes Intermediate, and the ESCO columns and tables go. It fails once the catalogue has names over 100 characters, so roll back before an import, not after.
+- Checked on 2026-12-28 on a throwaway LocalDB instance with old-style rows: up, down, up again, the generated idempotent script run twice, and every check constraint on the existing tables.
 
 ## How matching could use this (v1, explainable)
 For each skill a project asks for, find the best match among the student's confirmed Offered skills:
@@ -109,10 +128,10 @@ For each skill a project asks for, find the best match among the student's confi
 - Devs adjust later (admin endpoint or seed script). Admin and match endpoints get role checks per the security rulebook.
 
 ## Build order
-1. **PR 1:** data model (entities + configuration in Server) + `ehb-connect.Matching` + tests. No migrations, no network.
+1. **PR 1:** data model (entities + configuration in Server) + `ehb-connect.Matching` + tests, and the `SkillsModel` migration (see Migration). No network.
 2. **PR 2:** importer (check ESCO paging and rate limits against the live API first).
 3. **PR 3:** API: load and cache the graph, expose match and curation endpoints.
-4. Baseline migration once the team agrees on the model.
+4. ~~Baseline migration once the team agrees on the model.~~ Done in PR 1, because #63 already added migrations to `main`.
 5. EhB layer: once the ECTS data arrives.
 
 ## Import notes
