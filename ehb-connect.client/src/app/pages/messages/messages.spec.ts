@@ -21,3 +21,6 @@ describe('Messages', () => {
     expect(component).toBeTruthy();
   });
 });
+
+// To-Do
+// Unit tests still to be added after projects and users are ready

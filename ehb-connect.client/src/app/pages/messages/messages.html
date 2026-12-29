@@ -1,43 +1,35 @@
 <div class="messages-container">
-  <h1>Messages</h1>
+  <h1>Contactverzoeken</h1>
 
   <div class="messages-box">
+    <!-- Mijn verzoeken (die ik zelf heb verstuurd) -->
     <div class="conversations">
-      <h3>Conversations</h3>
-
+      <h3>Mijn verzoeken</h3>
+      @for (request of sent; track request.contactRequestId) {
       <div class="conversation">
-        <div class="avatar-small"></div>
-        <div>
-          <strong>Name</strong>
-          <p>Supporting line text here...</p>
-        </div>
-        <span>10 min</span>
+        <strong>{{ request.projectTitle }}</strong>
+        <p>Naar: {{ request.receiverName }}</p>
+        <span>{{ request.status }}</span>
       </div>
-
-      <div class="conversation">
-        <div class="avatar-small"></div>
-        <div>
-          <strong>Name</strong>
-          <p>Supporting line text here...</p>
-        </div>
-        <span>10 min</span>
-      </div>
-
-      <div class="conversation">
-        <div class="avatar-small"></div>
-        <div>
-          <strong>Name</strong>
-          <p>Supporting line text here...</p>
-        </div>
-        <span>10 min</span>
-      </div>
+      }
     </div>
 
+    <!-- Verzoeken aan mij (die anderen naar mijn projecten hebben gestuurd) -->
     <div class="chat">
-      <h3>Name</h3>
-      <div class="chat-placeholder">
-        Select a conversation
+      <h3>Verzoeken aan mij</h3>
+      @for (request of received; track request.contactRequestId) {
+      <div class="conversation">
+        <strong>{{ request.projectTitle }}</strong>
+        <p>Van: {{ request.senderName }}</p>
+        <!-- Alleen knoppen tonen als de status nog Pending is -->
+        @if (request.status === 'Pending') {
+        <button (click)="respond(request.contactRequestId, true)">Accepteren</button> <!-- // Styling moet nog toegevoegd worden -->
+        <button (click)="respond(request.contactRequestId, false)">Weigeren</button> <!-- // Styling moet nog toegevoegd worden -->
+        } @else {
+        <span>{{ request.status }}</span>
+        }
       </div>
+      }
     </div>
   </div>
 </div>
