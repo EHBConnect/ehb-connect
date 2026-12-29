@@ -27,9 +27,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ehb-connect.Esco\ehb-connect.Esco.csproj" />
+    <ProjectReference Include="..\ehb-connect.Matching\ehb-connect.Matching.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
+  <!-- CI builds the Angular app in its own job and passes -p:SkipClientBuild=true here, so the
+       .NET job skips only this reference and still builds the C# libraries. Local builds are unchanged. -->
+  <ItemGroup Condition="'$(SkipClientBuild)' != 'true'">
     <ProjectReference Include="..\ehb-connect.client\ehb-connect.client.esproj">
       <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>

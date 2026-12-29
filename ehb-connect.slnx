@@ -7,5 +7,6 @@
   <Project Path="ehb-connect.Esco/ehb-connect.Esco.csproj" />
   <Project Path="ehb-connect.Matching.Tests/ehb-connect.Matching.Tests.csproj" />
   <Project Path="ehb-connect.Matching/ehb-connect.Matching.csproj" />
+  <Project Path="ehb-connect.Server.Tests/ehb-connect.Server.Tests.csproj" />
   <Project Path="ehb-connect.Server/ehb-connect.Server.csproj" />
 </Solution>

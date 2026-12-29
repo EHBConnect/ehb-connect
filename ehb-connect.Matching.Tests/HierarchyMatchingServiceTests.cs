@@ -218,6 +218,43 @@ namespace ehb_connect.Matching.Tests
         }
 
         [Fact]
+        public void ProjectScore_UsesAWeightOfExactlyTheMaximum()
+        {
+            var result = _matcher.Match(_graph,
+                [new StudentSkill(PostgreSql, 3)],
+                [
+                    new ProjectSkillRequirement(PostgreSql, IsRequired: false, Weight: MatchingOptions.MaxWeight), // 1.0, weight 10
+                    new ProjectSkillRequirement(Teamwork, IsRequired: false),                                      // 0,   weight 1
+                ]);
+
+            Assert.Equal(10.0 / 11, result.Score, Precision);
+        }
+
+        /// <summary>Decision 16: an unusable weight must not break or skew the score.</summary>
+        [Theory]
+        [InlineData(null)]
+        [InlineData(0.0)]
+        [InlineData(-1.0)]
+        [InlineData(10.001)]
+        [InlineData(double.MaxValue)]
+        [InlineData(double.NaN)]
+        [InlineData(double.PositiveInfinity)]
+        [InlineData(double.NegativeInfinity)]
+        public void ProjectScore_UsesTheDefaultWeight_WhenTheWeightIsUnusable(double? weight)
+        {
+            // Required, so the weight is doubled: double.MaxValue would overflow to infinity and give NaN.
+            var result = _matcher.Match(_graph,
+                [new StudentSkill(PostgreSql, 3)],
+                [
+                    new ProjectSkillRequirement(PostgreSql, IsRequired: true, Weight: weight), // 1.0, weight 2
+                    new ProjectSkillRequirement(Java, IsRequired: false),                      // 0.3, weight 1
+                ]);
+
+            Assert.False(double.IsNaN(result.Score));
+            Assert.Equal((2 * 1.0 + 1 * 0.3) / 3, result.Score, Precision);
+        }
+
+        [Fact]
         public void MissingRequiredSkill_IsPenalised()
         {
             var result = _matcher.Match(_graph,
@@ -343,16 +380,6 @@ namespace ehb_connect.Matching.Tests
                 _matcher.Match(_graph, [new StudentSkill(PostgreSql, 3)], [new ProjectSkillRequirement(PostgreSql, MinLevel: 0)]));
         }
 
-        [Theory]
-        [InlineData(0)]
-        [InlineData(-1)]
-        [InlineData(double.NaN)]
-        public void InvalidWeight_IsRejected(double weight)
-        {
-            Assert.Throws<ArgumentOutOfRangeException>(() =>
-                _matcher.Match(_graph, [], [new ProjectSkillRequirement(PostgreSql, Weight: weight)]));
-        }
-
         [Fact]
         public void DuplicateProjectSkill_IsRejected()
         {
@@ -376,12 +403,23 @@ namespace ehb_connect.Matching.Tests
             Assert.Equal(expected, MatchOne(student, project).Explanation);
         }
 
-        [Fact]
-        public void Explanation_MentionsALevelShortfall()
+        [Theory]
+        [InlineData(1, 3, "Exact match: PostgreSQL. Has Beginner, Advanced required.")]
+        [InlineData(2, 4, "Exact match: PostgreSQL. Has Intermediate, Expert required.")]
+        [InlineData(null, 3, "Exact match: PostgreSQL. No level given, Advanced required.")]
+        [InlineData(3, 3, "Exact match: PostgreSQL.")]    // level met: nothing to explain
+        [InlineData(null, null, "Exact match: PostgreSQL.")] // no minimum
+        public void Explanation_MentionsALevelShortfall_ByName(int? level, int? minLevel, string expected)
         {
-            var match = MatchOne(PostgreSql, PostgreSql, level: 2, minLevel: 3);
+            Assert.Equal(expected, MatchOne(PostgreSql, PostgreSql, level, minLevel).Explanation);
+        }
 
-            Assert.Equal("Exact match: PostgreSQL. Level 2 of 3 required.", match.Explanation);
+        [Theory]
+        [InlineData(SkillLevels.Min - 1)]
+        [InlineData(SkillLevels.Max + 1)]
+        public void LevelName_OutsideTheRange_IsRejected(int level)
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => SkillLevels.NameOf(level));
         }
     }
 }
