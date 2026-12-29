@@ -486,7 +486,8 @@ dotnet run --project ehb-connect.Server -- import-esco              # the real i
 | `--offline` | Cache only, no network. Fails if a page isn't cached |
 | `--refresh` | Downloads every page again and overwrites the cache |
 | `--no-database` | Dry run against an empty catalogue: no database needed |
-| `--allow-mass-deactivation` | Allows deactivating more than 5% of the skills (only after checking why) |
+| `--allow-mass-deactivation` | Allows deactivating more than 5% of the skills or occupations (only after checking why) |
+| `--allow-mass-deletion` | Allows deleting more than 5% of the rows of one link table, such as the hierarchy or the labels (try `--refresh` first) |
 | `--help` | All options |
 
 The first download takes about 7.5 minutes and fills the cache in `%LOCALAPPDATA%\ehb-connect\esco-cache` (about 84 MB). After that, `--offline` imports in about 20 seconds. Expected result: `skills/groups: 14579 inserted` and `Import done.`. Running it again changes nothing.

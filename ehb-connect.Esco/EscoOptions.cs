@@ -49,7 +49,9 @@ namespace ehb_connect.Esco
 
         /// <summary>
         /// The importer stops when it would deactivate more than this share of the active ESCO skills
-        /// (or occupations), unless the run explicitly allows it. Protects against a broken download.
+        /// (or occupations), or delete more than this share of one link table (hierarchy, relations,
+        /// labels, collections, occupation skills), unless the run explicitly allows it. Protects
+        /// against a broken download.
         /// </summary>
         public double MaxDeactivationFraction { get; set; } = 0.05;
 

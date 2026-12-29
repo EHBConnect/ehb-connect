@@ -41,11 +41,15 @@ namespace ehb_connect.Esco
         IReadOnlyList<TExisting> Removed,
         IReadOnlyList<RowChange<TExisting, TDesired>> Changed);
 
-    /// <summary>Inserts, updates and deactivations for skills or occupations.</summary>
+    /// <summary>
+    /// Inserts, updates and deactivations for skills or occupations. Kept: active rows whose item was
+    /// in the response but had to be skipped, so they are neither updated nor deactivated.
+    /// </summary>
     public sealed record ItemChanges<TDesired, TExisting>(
         IReadOnlyList<TDesired> Inserted,
         IReadOnlyList<RowChange<TExisting, TDesired>> Updated,
         IReadOnlyList<TExisting> Deactivated,
+        IReadOnlyList<TExisting> Kept,
         int Unchanged);
 
     public sealed class EscoSyncPlan
@@ -58,10 +62,13 @@ namespace ehb_connect.Esco
         public required ItemChanges<CatalogueOccupation, ExistingOccupation> Occupations { get; init; }
         public required LinkChanges<CatalogueOccupationSkill, CatalogueOccupationSkill> OccupationSkills { get; init; }
 
-        /// <summary>Set when the plan must not be applied (the mass-deactivation guard tripped).</summary>
+        /// <summary>Set when the plan must not be applied (a guard tripped). Names every table over the limit.</summary>
         public string? BlockedReason { get; init; }
 
         public bool IsBlocked => BlockedReason is not null;
+
+        /// <summary>One line per item that was in the response but had to be skipped.</summary>
+        public required IReadOnlyList<string> Warnings { get; init; }
     }
 
     /// <summary>
@@ -70,10 +77,12 @@ namespace ehb_connect.Esco
     /// <list type="bullet">
     /// <item>New URI → insert (the applier sets IsActive = true, IsEnabled = false).</item>
     /// <item>Known URI → update when the ESCO data changed, reactivate when it was inactive.</item>
-    /// <item>Active URI missing from ESCO → deactivate. Skills and occupations are never deleted.</item>
+    /// <item>Active URI that isn't in the response at all → deactivate. Skills and occupations are never deleted.</item>
+    /// <item>URI in the response, but skipped as invalid → keeps its current state, links included, with a warning.</item>
     /// <item>Link tables mirror ESCO: new links are added, links ESCO dropped are removed.</item>
-    /// <item>Deactivating more than the allowed share blocks the plan (a broken download must not
-    /// switch off the catalogue), unless the run explicitly allows it.</item>
+    /// <item>Deactivating more than the allowed share of the skills or occupations, or deleting more
+    /// than that share of one link table, blocks the plan (a broken download must not switch off or
+    /// empty the catalogue), unless the run explicitly allows it.</item>
     /// </list>
     /// </summary>
     public static class EscoSyncPlanner
@@ -81,49 +90,82 @@ namespace ehb_connect.Esco
         public static EscoSyncPlan Plan(
             EscoCatalogue catalogue,
             CatalogueSnapshot snapshot,
-            double maxDeactivationFraction,
-            bool allowMassDeactivation = false)
+            double maxLossFraction,
+            bool allowMassDeactivation = false,
+            bool allowMassDeletion = false)
         {
             ArgumentNullException.ThrowIfNull(catalogue);
             ArgumentNullException.ThrowIfNull(snapshot);
-            ArgumentOutOfRangeException.ThrowIfLessThan(maxDeactivationFraction, 0);
+            ArgumentOutOfRangeException.ThrowIfLessThan(maxLossFraction, 0);
+
+            // The builder left out skipped items and all their links; that must not look like ESCO dropped them.
+            var skippedUris = catalogue.Skipped.Select(s => s.Uri).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            bool Skipped(string uri) => skippedUris.Contains(uri);
 
             var skills = DiffItems(
-                catalogue.Skills, snapshot.Skills, s => s.Uri, s => s.Uri, s => s.IsActive, SameSkill);
+                catalogue.Skills, snapshot.Skills, s => s.Uri, s => s.Uri, s => s.IsActive, SameSkill, Skipped);
             var occupations = DiffItems(
-                catalogue.Occupations, snapshot.Occupations, o => o.Uri, o => o.Uri, o => o.IsActive, SameOccupation);
+                catalogue.Occupations, snapshot.Occupations, o => o.Uri, o => o.Uri, o => o.IsActive, SameOccupation, Skipped);
 
             var hierarchy = DiffLinks(
                 catalogue.Hierarchy, snapshot.Hierarchy,
                 h => Key(h.ParentUri, h.ChildUri), h => Key(h.ParentUri, h.ChildUri),
-                (existing, desired) => existing.Type == desired.Type);
+                (existing, desired) => existing.Type == desired.Type,
+                keep: h => Skipped(h.ParentUri) || Skipped(h.ChildUri));
 
             var relations = DiffLinks(
                 catalogue.Relations, snapshot.Relations,
                 r => Key(r.FromUri, r.ToUri), r => Key(r.FromUri, r.ToUri),
-                (existing, desired) => existing.IsEssential == desired.IsEssential);
+                (existing, desired) => existing.IsEssential == desired.IsEssential,
+                keep: r => Skipped(r.FromUri) || Skipped(r.ToUri));
 
             // Same key, ignoring case; a change in case or in preferred/alternative updates the row.
             var labels = DiffLinks(
                 catalogue.Labels, snapshot.Labels,
                 l => Key(l.SkillUri, l.Language, l.Label), l => Key(l.SkillUri, l.Language, l.Label),
-                (existing, desired) => existing.Label == desired.Label && existing.IsPreferred == desired.IsPreferred);
+                (existing, desired) => existing.Label == desired.Label && existing.IsPreferred == desired.IsPreferred,
+                keep: l => Skipped(l.SkillUri));
 
             // The collection name is part of the key, so there is nothing to update in place.
             var collections = DiffLinks(
                 catalogue.Collections, snapshot.Collections,
                 c => Key(c.SkillUri, c.Collection), c => Key(c.SkillUri, c.Collection),
-                (_, _) => true);
+                (_, _) => true,
+                keep: c => Skipped(c.SkillUri));
 
             var occupationSkills = DiffLinks(
                 catalogue.OccupationSkills, snapshot.OccupationSkills,
                 os => Key(os.OccupationUri, os.SkillUri), os => Key(os.OccupationUri, os.SkillUri),
-                (existing, desired) => existing.IsEssential == desired.IsEssential);
+                (existing, desired) => existing.IsEssential == desired.IsEssential,
+                keep: os => Skipped(os.OccupationUri) || Skipped(os.SkillUri));
 
-            var blocked = allowMassDeactivation
-                ? null
-                : Guard("skills", skills.Deactivated.Count, snapshot.Skills.Count(s => s.IsActive), maxDeactivationFraction)
-                  ?? Guard("occupations", occupations.Deactivated.Count, snapshot.Occupations.Count(o => o.IsActive), maxDeactivationFraction);
+            // Every table over the limit is named, so nobody overrides a guard after seeing only the first one.
+            var problems = new List<string>();
+            void Guard(string action, string what, int lost, int current, string overrideOption)
+            {
+                if (lost > current * maxLossFraction)
+                {
+                    problems.Add(
+                        $"The import would {action} {lost} of {current} {what} (more than {maxLossFraction:P0}). " +
+                        $"Download everything again with --refresh; if ESCO really dropped them, add {overrideOption}.");
+                }
+            }
+
+            if (!allowMassDeactivation)
+            {
+                const string option = "--allow-mass-deactivation";
+                Guard("deactivate", "active ESCO skills", skills.Deactivated.Count, snapshot.Skills.Count(s => s.IsActive), option);
+                Guard("deactivate", "active ESCO occupations", occupations.Deactivated.Count, snapshot.Occupations.Count(o => o.IsActive), option);
+            }
+            if (!allowMassDeletion)
+            {
+                const string option = "--allow-mass-deletion";
+                Guard("delete", "ESCO hierarchy links", hierarchy.Removed.Count, snapshot.Hierarchy.Count, option);
+                Guard("delete", "ESCO skill relations", relations.Removed.Count, snapshot.Relations.Count, option);
+                Guard("delete", "ESCO labels", labels.Removed.Count, snapshot.Labels.Count, option);
+                Guard("delete", "ESCO collection memberships", collections.Removed.Count, snapshot.Collections.Count, option);
+                Guard("delete", "ESCO occupation skills", occupationSkills.Removed.Count, snapshot.OccupationSkills.Count, option);
+            }
 
             return new EscoSyncPlan
             {
@@ -134,18 +176,36 @@ namespace ehb_connect.Esco
                 Collections = collections,
                 Occupations = occupations,
                 OccupationSkills = occupationSkills,
-                BlockedReason = blocked,
+                BlockedReason = problems.Count == 0 ? null : string.Join(Environment.NewLine, problems),
+                Warnings = Warnings(catalogue, snapshot),
             };
         }
 
-        private static string? Guard(string what, int deactivations, int active, double maxFraction)
+        private static List<string> Warnings(EscoCatalogue catalogue, CatalogueSnapshot snapshot)
         {
-            if (active == 0 || deactivations <= active * maxFraction)
+            if (catalogue.Skipped.Count == 0)
             {
-                return null;
+                return [];
             }
-            return $"The import would deactivate {deactivations} of {active} active ESCO {what} " +
-                   $"(more than {maxFraction:P0}). Check the download; if ESCO really dropped them, run again with --allow-mass-deactivation.";
+
+            var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var (uri, name) in snapshot.Skills.Select(s => (s.Uri, s.Name))
+                         .Concat(snapshot.Occupations.Select(o => (o.Uri, o.Name))))
+            {
+                names.TryAdd(uri, name);
+            }
+
+            return catalogue.Skipped
+                .Select(s => $"Skipped {Printable(s.Uri)}: {s.Reason}. " +
+                             (names.TryGetValue(s.Uri, out var name) ? $"\"{name}\" keeps its current state." : "Not in the database, so not imported."))
+                .ToList();
+        }
+
+        /// <summary>A skipped URI can be anything, so no control characters or endless text on the console.</summary>
+        private static string Printable(string uri)
+        {
+            var clean = string.Concat(uri.Where(c => !char.IsControl(c)));
+            return clean.Length <= 200 ? clean : clean[..200] + "…";
         }
 
         private static bool SameSkill(ExistingSkill existing, CatalogueSkill desired) =>
@@ -167,7 +227,8 @@ namespace ehb_connect.Esco
             Func<TDesired, string> desiredUri,
             Func<TExisting, string> existingUri,
             Func<TExisting, bool> isActive,
-            Func<TExisting, TDesired, bool> same)
+            Func<TExisting, TDesired, bool> same,
+            Func<string, bool> skipped)
         {
             var byUri = new Dictionary<string, TExisting>(StringComparer.OrdinalIgnoreCase);
             foreach (var row in existing)
@@ -202,12 +263,17 @@ namespace ehb_connect.Esco
                 }
             }
 
-            var deactivated = byUri
-                .Where(pair => !seen.Contains(pair.Key) && isActive(pair.Value))
-                .Select(pair => pair.Value)
-                .ToList();
+            var deactivated = new List<TExisting>();
+            var kept = new List<TExisting>();
+            foreach (var (uri, row) in byUri)
+            {
+                if (!seen.Contains(uri) && isActive(row))
+                {
+                    (skipped(uri) ? kept : deactivated).Add(row);
+                }
+            }
 
-            return new ItemChanges<TDesired, TExisting>(inserted, updated, deactivated, unchanged);
+            return new ItemChanges<TDesired, TExisting>(inserted, updated, deactivated, kept, unchanged);
         }
 
         private static LinkChanges<TDesired, TExisting> DiffLinks<TDesired, TExisting>(
@@ -215,7 +281,8 @@ namespace ehb_connect.Esco
             IEnumerable<TExisting> existing,
             Func<TDesired, string> desiredKey,
             Func<TExisting, string> existingKey,
-            Func<TExisting, TDesired, bool> same)
+            Func<TExisting, TDesired, bool> same,
+            Func<TExisting, bool> keep)
         {
             var existingByKey = new Dictionary<string, TExisting>(StringComparer.OrdinalIgnoreCase);
             var duplicates = new List<TExisting>();
@@ -253,7 +320,7 @@ namespace ehb_connect.Esco
             }
 
             var removed = existingByKey
-                .Where(pair => !matched.Contains(pair.Key))
+                .Where(pair => !matched.Contains(pair.Key) && !keep(pair.Value))
                 .Select(pair => pair.Value)
                 .Concat(duplicates)
                 .ToList();

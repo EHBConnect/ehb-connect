@@ -75,6 +75,12 @@ namespace ehb_connect.Esco
             && uri.StartsWith(EscoUriPrefix, StringComparison.Ordinal)
             && Uri.TryCreate(uri, UriKind.Absolute, out _);
 
+        /// <summary>Why an item can't be imported, or null when it can.</summary>
+        internal static string? SkipReason(EscoConcept concept) =>
+            !IsValidUri(concept.Uri) ? "not a valid ESCO URI"
+            : Clean(concept.PreferredLabel("en")) is null ? "no English name"
+            : null;
+
         /// <summary>One string key for a tuple, compared case-insensitively.</summary>
         internal static string Key(params string[] parts) => string.Join('\u001F', parts);
 
@@ -90,6 +96,8 @@ namespace ehb_connect.Esco
             private readonly List<CatalogueOccupation> _occupations = [];
             private readonly List<EscoConcept> _occupationConcepts = [];
 
+            private readonly List<CatalogueSkippedItem> _skipped = [];
+
             private readonly Dictionary<string, CatalogueHierarchyLink> _hierarchy = new(StringComparer.OrdinalIgnoreCase);
             private readonly Dictionary<string, CatalogueRelation> _relations = new(StringComparer.OrdinalIgnoreCase);
             private readonly List<CatalogueLabel> _labels = [];
@@ -101,10 +109,8 @@ namespace ehb_connect.Esco
             {
                 foreach (var concept in concepts)
                 {
-                    var name = Clean(concept.PreferredLabel("en"));
-                    if (!IsValidUri(concept.Uri) || name is null)
+                    if (SkipUnusable(concept))
                     {
-                        _report.SkippedItems++;
                         continue;
                     }
 
@@ -123,7 +129,7 @@ namespace ehb_connect.Esco
 
                     var skill = new CatalogueSkill(
                         concept.Uri,
-                        Fit(name, MaxNameLength),
+                        Fit(Clean(concept.PreferredLabel("en"))!, MaxNameLength),
                         FitOrNull(Clean(concept.PreferredLabel("nl")), MaxNameLength),
                         FitOrNull(Clean(concept.Description), MaxDescriptionLength),
                         kind,
@@ -140,10 +146,8 @@ namespace ehb_connect.Esco
             {
                 foreach (var concept in concepts)
                 {
-                    var name = Clean(concept.PreferredLabel("en"));
-                    if (!IsValidUri(concept.Uri) || name is null)
+                    if (SkipUnusable(concept))
                     {
-                        _report.SkippedItems++;
                         continue;
                     }
                     if (_occupationsByUri.ContainsKey(concept.Uri))
@@ -154,13 +158,25 @@ namespace ehb_connect.Esco
 
                     var occupation = new CatalogueOccupation(
                         concept.Uri,
-                        Fit(name, MaxNameLength),
+                        Fit(Clean(concept.PreferredLabel("en"))!, MaxNameLength),
                         FitOrNull(Clean(concept.PreferredLabel("nl")), MaxNameLength));
 
                     _occupationsByUri.Add(occupation.Uri, occupation);
                     _occupations.Add(occupation);
                     _occupationConcepts.Add(concept);
                 }
+            }
+
+            // Remembered, so the planner knows the item was in the response and doesn't take it for absent.
+            private bool SkipUnusable(EscoConcept concept)
+            {
+                if (SkipReason(concept) is not { } reason)
+                {
+                    return false;
+                }
+                _report.SkippedItems++;
+                _skipped.Add(new CatalogueSkippedItem(concept.Uri, reason));
+                return true;
             }
 
             // Both directions of every hierarchy link end up as one (parent, child) pair.
@@ -406,6 +422,7 @@ namespace ehb_connect.Esco
             public EscoCatalogue ToCatalogue()
             {
                 _report.Collections = new Dictionary<string, int>(_collectionCounts, StringComparer.OrdinalIgnoreCase);
+
                 return new EscoCatalogue
                 {
                     Skills = _skills,
@@ -415,6 +432,8 @@ namespace ehb_connect.Esco
                     Collections = [.. _collections.Values],
                     Occupations = _occupations,
                     OccupationSkills = [.. _occupationSkills.Values],
+                    // Unusable in one listing but fine in another: the good one counts.
+                    Skipped = [.. _skipped.Where(s => !_skillsByUri.ContainsKey(s.Uri) && !_occupationsByUri.ContainsKey(s.Uri))],
                     Report = _report,
                 };
             }

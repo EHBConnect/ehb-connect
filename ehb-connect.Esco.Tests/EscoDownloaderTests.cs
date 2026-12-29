@@ -134,6 +134,94 @@ namespace ehb_connect.Esco.Tests
             Assert.False(File.Exists(cache.PathFor(EscoListing.Skills, PageSize, 1)));
         }
 
+        // ---- only validated pages are cached ----
+
+        private static string PageWith(int total, params (string Uri, string Name)[] items) => PageJson.For(total, items);
+
+        private static readonly (string, string) Item2 = (Esco.Skill("item-2"), "item 2");
+        private static readonly (string, string) Item3 = (Esco.Skill("item-3"), "item 3");
+
+        private bool IsCached(int pageIndex) =>
+            File.Exists(new EscoPageCache(_temp.Path, _options.Version).PathFor(EscoListing.Skills, PageSize, pageIndex));
+
+        /// <summary>Page 1 of 5 items in pages of 2 should hold items 2 and 3.</summary>
+        public static TheoryData<string, string> BadPages => new()
+        {
+            { "one item short", PageWith(5, Item2) },
+            { "empty", PageWith(5) },
+            { "one item too many", PageWith(5, Item2, Item3, (Esco.Skill("item-9"), "item 9")) },
+            { "another total", PageWith(7, Item2, Item3) },
+            { "zero items in total", PageWith(0) },
+        };
+
+        [Theory]
+        [MemberData(nameof(BadPages))]
+        public async Task APageThatFailsValidation_IsNotCached_SoTheNextRunRecovers(string what, string badPage)
+        {
+            Assert.NotNull(what);
+            var source = new FakeSource(5, PageSize) { Override = i => i == 1 ? badPage : null };
+            await Assert.ThrowsAsync<EscoIncompleteDownloadException>(
+                () => Downloader(source).DownloadAsync(EscoListing.Skills, CancellationToken.None));
+            Assert.False(IsCached(1));
+
+            var healthy = new FakeSource(5, PageSize);
+            var result = await Downloader(healthy).DownloadAsync(EscoListing.Skills, CancellationToken.None);
+
+            Assert.Equal(5, result.Concepts.Count);
+            Assert.Contains(1, healthy.RequestedPages);
+        }
+
+        [Fact]
+        public async Task APageWithAnUnusableItem_IsUsedInThisRun_ButNotCached()
+        {
+            var source = new FakeSource(5, PageSize) { Override = i => i == 1 ? PageWith(5, Item2, (Esco.Skill("item-3"), " ")) : null };
+
+            var first = await Downloader(source).DownloadAsync(EscoListing.Skills, CancellationToken.None);
+
+            Assert.Equal(5, first.Concepts.Count); // the builder sees the item and can warn about it
+            Assert.False(IsCached(1));
+            Assert.True(IsCached(0));
+
+            var second = new FakeSource(5, PageSize);
+            var recovered = await Downloader(second).DownloadAsync(EscoListing.Skills, CancellationToken.None);
+
+            Assert.Equal([1], second.RequestedPages);
+            Assert.Equal("item 3", recovered.Concepts[3].PreferredLabel("en"));
+        }
+
+        [Fact]
+        public async Task ABadPageDuringRefresh_DoesNotOverwriteTheGoodCachedOne()
+        {
+            await Downloader(new FakeSource(5, PageSize)).DownloadAsync(EscoListing.Skills, CancellationToken.None);
+            var broken = new FakeSource(5, PageSize) { Override = i => i == 1 ? PageWith(5, Item2) : null };
+
+            await Assert.ThrowsAsync<EscoIncompleteDownloadException>(
+                () => Downloader(broken, EscoDownloadMode.Refresh).DownloadAsync(EscoListing.Skills, CancellationToken.None));
+
+            var offline = await Downloader(broken, EscoDownloadMode.Offline).DownloadAsync(EscoListing.Skills, CancellationToken.None);
+            Assert.Equal(5, offline.Concepts.Count);
+        }
+
+        [Theory]
+        [InlineData("<html>maintenance</html>")]
+        [InlineData("""{"total":5,"_embedded":{}}""")]
+        public async Task ABadPageAlreadyInTheCache_IsDownloadedAgain_ButOfflineItStopsTheRun(string cachedPage)
+        {
+            // Older versions of the importer cached pages before validating them.
+            await Downloader(new FakeSource(5, PageSize)).DownloadAsync(EscoListing.Skills, CancellationToken.None);
+            await new EscoPageCache(_temp.Path, _options.Version).WriteAsync(EscoListing.Skills, PageSize, 1, cachedPage, CancellationToken.None);
+
+            var offlineError = await Record.ExceptionAsync(
+                () => Downloader(new FakeSource(5, PageSize), EscoDownloadMode.Offline).DownloadAsync(EscoListing.Skills, CancellationToken.None));
+            Assert.True(offlineError is EscoFormatException or EscoIncompleteDownloadException);
+
+            var source = new FakeSource(5, PageSize);
+            var result = await Downloader(source).DownloadAsync(EscoListing.Skills, CancellationToken.None);
+
+            Assert.Equal([1], source.RequestedPages);
+            Assert.Equal(5, result.Concepts.Count);
+        }
+
         [Fact]
         public async Task ATotalThatChangesDuringTheDownload_Fails()
         {
@@ -197,6 +285,20 @@ namespace ehb_connect.Esco.Tests
         {
             Assert.Throws<EscoIncompleteDownloadException>(
                 () => EscoCompleteness.Check(EscoListing.Skills, [Page(4, 0, 1), Page(5, 2, 3)], 2));
+        }
+
+        [Fact]
+        public void PageProblem_IsNull_ForFullPagesAndAShortLastPage()
+        {
+            Assert.Null(EscoCompleteness.PageProblem(Page(5, 0, 1), 0, 2));
+            Assert.Null(EscoCompleteness.PageProblem(Page(5, 2, 3), 1, 2, expectedTotal: 5));
+            Assert.Null(EscoCompleteness.PageProblem(Page(5, 4), 2, 2, expectedTotal: 5));
+        }
+
+        [Fact]
+        public void PageProblem_NoticesTheSameItemTwice()
+        {
+            Assert.Contains("twice", EscoCompleteness.PageProblem(Page(5, 2, 2), 1, 2));
         }
 
         [Fact]

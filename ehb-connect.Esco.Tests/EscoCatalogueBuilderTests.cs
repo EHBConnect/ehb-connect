@@ -70,6 +70,33 @@ namespace ehb_connect.Esco.Tests
         }
 
         [Fact]
+        public void Items_ThatAreSkipped_AreListedWithTheReason()
+        {
+            var catalogue = Build(
+                skills: [Item(Sql, null, "alleen Nederlands"), Item(MySql, "MySQL"), Item("https://example.com/skill/x", null)],
+                groups: [Item(Software, "  ")],
+                occupations: [Item(Developer, null)]);
+
+            Assert.Equal(
+                [
+                    new CatalogueSkippedItem(Sql, "no English name"),
+                    new CatalogueSkippedItem("https://example.com/skill/x", "not a valid ESCO URI"),
+                    new CatalogueSkippedItem(Software, "no English name"),
+                    new CatalogueSkippedItem(Developer, "no English name"),
+                ],
+                catalogue.Skipped);
+        }
+
+        [Fact]
+        public void Items_SkippedInOneListing_ButFineInAnother_AreNotListedAsSkipped()
+        {
+            var catalogue = Build(skills: [Item(Sql, null)], groups: [Item(Sql, "SQL")]);
+
+            Assert.Single(catalogue.Skills);
+            Assert.Empty(catalogue.Skipped);
+        }
+
+        [Fact]
         public void Items_TooLongTexts_AreShortenedToTheColumnSize()
         {
             var catalogue = Build(skills: [Item(Sql, new string('n', 300)).Description(new string('d', 5000))]);
