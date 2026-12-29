@@ -3,6 +3,8 @@
     <Build />
     <Deploy />
   </Project>
+  <Project Path="ehb-connect.Esco.Tests/ehb-connect.Esco.Tests.csproj" />
+  <Project Path="ehb-connect.Esco/ehb-connect.Esco.csproj" />
   <Project Path="ehb-connect.Matching.Tests/ehb-connect.Matching.Tests.csproj" />
   <Project Path="ehb-connect.Matching/ehb-connect.Matching.csproj" />
   <Project Path="ehb-connect.Server/ehb-connect.Server.csproj" />
