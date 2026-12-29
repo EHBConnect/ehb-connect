@@ -32,7 +32,10 @@
     public sealed record StudentSkill(int SkillId, int? Level, bool IsConfirmed = true);
 
     /// <summary>A skill a project needs.</summary>
-    /// <param name="Weight">Relative importance; null uses <see cref="MatchingOptions.DefaultWeight"/>.</param>
+    /// <param name="Weight">
+    /// Relative importance, above 0 and at most <see cref="MatchingOptions.MaxWeight"/>.
+    /// Null or any other value uses <see cref="MatchingOptions.DefaultWeight"/>.
+    /// </param>
     public sealed record ProjectSkillRequirement(int SkillId, bool IsRequired = true, int? MinLevel = null, double? Weight = null);
 
     /// <summary>How a project skill was matched. Ordered from strongest to weakest.</summary>

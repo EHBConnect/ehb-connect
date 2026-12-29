@@ -449,7 +449,7 @@ var result = await skillGap.CompareAsync(
 ```
 
 - `StudentSkill(SkillId, Level, IsConfirmed = true)`: level 1–4 (`(int)SkillLevel.Advanced` = 3) or `null`; unconfirmed skills are ignored.
-- `ProjectSkillRequirement(SkillId, IsRequired = true, MinLevel = null, Weight = null)`: each skill at most once, weight > 0.
+- `ProjectSkillRequirement(SkillId, IsRequired = true, MinLevel = null, Weight = null)`: each skill at most once. Leave `Weight` out: users don't set weights (design decision 16). A value that is ≤ 0, NaN, infinite or above 10 counts as the default weight.
 - `MatchResult`: `Score` (0–1), `MissingRequiredCount`, `Skills` (one `SkillMatch` per requirement, in the order you passed them). To turn it into the API's DTO: `MatchDtoMapper.ToDto(...)`.
 - Always get the graph from `ISkillGraphProvider`. Never build a `SkillGraph` from the database yourself (see pitfalls). `Invalidate()` forces a reload on the next request; you only need it if your code changes the catalogue in the web app itself.
 
@@ -546,7 +546,7 @@ All scores, weights and penalties live in **`ehb-connect.Matching/MatchingOption
 | `SiblingScore` | 0.5 | they share a broader skill |
 | `EssentialRelationScore` | 0.4 | ESCO says one is essential for the other |
 | `SameGroupScore` | 0.3 | same skill group |
-| `DefaultWeight` | 1.0 | weight of a project skill without its own `Weight` |
+| `DefaultWeight` | 1.0 | weight of a project skill without a usable `Weight` of its own (above 0, at most 10) |
 | `RequiredWeightMultiplier` | 2.0 | required skills count this many times |
 | `MissingRequiredThreshold` | 0.0 | a required skill scoring ≤ this counts as missing |
 | `MissingRequiredPenalty` | 0.25 | each missing required skill multiplies the score by 0.75 |

@@ -13,7 +13,8 @@
     ///               = max(0, 1 − LevelShortfallPenalty × (MinLevel − s.Level))   otherwise
     /// skillScore    = relation × levelFactor                   (best over all confirmed student skills)
     ///
-    /// weight        = (p.Weight ?? DefaultWeight) × (p.IsRequired ? RequiredWeightMultiplier : 1)
+    /// baseWeight    = p.Weight if 0 &lt; p.Weight ≤ MaxWeight, else DefaultWeight
+    /// weight        = baseWeight × (p.IsRequired ? RequiredWeightMultiplier : 1)
     /// average       = Σ weight × skillScore / Σ weight
     /// missing       = number of required skills with skillScore ≤ MissingRequiredThreshold
     /// projectScore  = average × (1 − MissingRequiredPenalty) ^ missing
@@ -27,7 +28,10 @@
         public double EssentialRelationScore { get; set; } = 0.4;
         public double SameGroupScore { get; set; } = 0.3;
 
-        /// <summary>Weight of a project skill that has no weight of its own.</summary>
+        /// <summary>Highest usable weight of a project skill. Above it, <see cref="DefaultWeight"/> is used.</summary>
+        public const double MaxWeight = 10;
+
+        /// <summary>Weight of a project skill without a usable weight of its own (0 &lt; weight ≤ <see cref="MaxWeight"/>).</summary>
         public double DefaultWeight { get; set; } = 1.0;
 
         /// <summary>Required skills count this many times as much as optional ones.</summary>

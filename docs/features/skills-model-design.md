@@ -1,6 +1,6 @@
 # EhB Connect — Skills model design
 
-Status: decisions taken 2026-12-11 (point 3 still to confirm), importer decisions 8–10 and skills API decisions 11–14 taken 2026-12-13, decision 15 taken 2026-12-28 · Author: Tom (tech lead)
+Status: decisions taken 2026-12-11 (point 3 still to confirm), importer decisions 8–10 and skills API decisions 11–14 taken 2026-12-13, decision 15 taken 2026-12-28, decision 16 taken 2026-12-29 · Author: Tom (tech lead)
 
 **Using the skills system** (endpoints, services, local setup, FAQ)? See the [developer guide](skills-developer-guide.md). This document explains *why* it is built this way.
 
@@ -25,6 +25,7 @@ Skills are the core of the matching system. A flat list of skill names only supp
 | 13 | Who sees matches | Your own score: every logged-in user. Ranked candidates: the project's owner and admins. Hidden (`IsVisible = false`) and non-student profiles are never matched; the owner isn't ranked. A lockout doesn't hide a student (decision 15). See Skills API |
 | 14 | Endpoint tests | **`WebApplicationFactory` + in-memory SQLite**, with the real cookie login. Two packages, test project only (dev rule 14) |
 | 15 | What a lockout affects | **Logging in, nothing else** (2026-12-28). #57 removed deactivation, so a lockout only means failed logins, and anyone can cause one with 5 wrong passwords. It doesn't hide a student from matching and doesn't take an admin's rights away. Deleted accounts need no extra check: since #58 the security stamp is checked on every request, so their session ends at once |
+| 16 | Who sets the weight of a project skill | **The matcher, not users** (2026-12-29, review of #56). A project owner only chooses required or optional; no endpoint, DTO or UI sets `ProjectSkill.Weight`. The column stays, normally null. The matcher uses the default weight for null and for invalid values (≤ 0, NaN, infinite or above 10), because a huge weight would overflow and make the score NaN |
 
 ## What ESCO gives us (checked against the live API, v1.2.0)
 - **13,939 skills** in total.
@@ -128,7 +129,7 @@ For each skill a project asks for, find the best match among the student's confi
 | Otherwise | 0 |
 
 - With several parents, a skill counts as a sibling if it shares **any** parent; the best (highest) score wins.
-- Project score = weighted average. Required skills weigh more; a missing required skill is penalised.
+- Project score = weighted average. Required skills weigh more; a missing required skill is penalised. Users don't set weights (decision 16).
 - Factor in level (`UserSkill.Level` vs `ProjectSkill.MinLevel`).
 - Exact formulas (penalty size, level shortfall) are proposed in the matcher PR and kept in the options object.
 - **Explainability:** every match says *why* ("matched via PostgreSQL → database management systems").
