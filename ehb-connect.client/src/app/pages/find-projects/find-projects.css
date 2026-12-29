@@ -60,14 +60,14 @@ h1 {
   margin-bottom: 40px;
 }
 
-  .actions button {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    border: none;
-    font-size: 24px;
-    cursor: pointer;
-  }
+.actions button {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+}
 
 .reject {
   background: #fee2e2;
@@ -93,9 +93,9 @@ h1 {
   border-radius: 12px;
 }
 
-  .criteria h4 {
-    margin: 0 0 12px;
-  }
+.criteria h4 {
+  margin: 0 0 12px;
+}
 
 .tags {
   display: flex;
@@ -104,9 +104,76 @@ h1 {
   flex-wrap: wrap;
 }
 
-  .tags span {
-    background: #334155;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 13px;
+.tags span {
+  background: #334155;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.create-btn {
+  background: darkred;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+.action-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.create-form {
+  background: white;
+  max-width: 400px;
+  margin: 0 auto 30px;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.create-form input,
+.create-form textarea {
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+
+.create-form button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.accept-btn {
+  background: #dcfce7;
+  font-weight: bold;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.reject-btn {
+  background: #fee2e2;
+  font-weight: bold;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+@media (max-width: 700px) {
+  .project-card {
+    width: 100%;
+    max-width: 320px;
+    padding: 20px;
   }
+}
