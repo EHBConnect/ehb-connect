@@ -254,13 +254,15 @@ Checked again on 2026-12-29 in a throwaway LocalDB database created with the mig
   "score": 0.46,
   "missingRequiredCount": 0,
   "skills": [
-    { "projectSkill": { "skillId": 13576, "name": "PostgreSQL" }, "isRequired": true, "minLevel": 3,
+    { "projectSkill": { "skillId": 13576, "name": "PostgreSQL" }, "isRequired": true, "minLevel": "Advanced",
       "kind": "Sibling", "score": 0.5, "relationScore": 0.5, "levelFactor": 1,
       "matchedBy": { "skillId": 5978, "name": "MySQL" }, "via": { "skillId": 5340, "name": "database management systems" },
       "explanation": "Matched via MySQL → database management systems ← PostgreSQL: both are kinds of database management systems." }
   ]
 }
 ```
+`minLevel`: Beginner, Intermediate, Advanced or Expert, or null when there's no minimum. A name, like in #61 and #71, so the frontend sees one format; the database and the matcher keep the numbers 1–4. When the level falls short, the explanation says so by name: "Has Beginner, Advanced required." or "No level given, Advanced required."
+
 `kind`: Exact, ParentChild, Sibling, EssentialRelation, SameGroup or None. Scores are rounded to 3 decimals; ranking uses the unrounded values.
 
 ### The cached skill graph
@@ -271,16 +273,17 @@ Checked again on 2026-12-29 in a throwaway LocalDB database created with the mig
 - **Curation needs no rebuild:** `IsEnabled` isn't in the graph; search reads it from the database.
 - **Configuration** (both optional, validated at startup): `SkillGraph:CheckInterval`, and `Matching:*` for the matcher's scores and weights (`MatchingOptions`).
 
-### Tested (`ehb-connect.Server.Tests`, 95 tests)
-- **Unit:** the mapper, the cache (interval, stamp, rebuild, failure, invalidate, one load for concurrent requests), ranking order, response mapping, LIKE escaping.
+### Tested (`ehb-connect.Server.Tests`, 97 tests)
+- **Unit:** the mapper, the cache (interval, stamp, rebuild, failure, invalidate, one load for concurrent requests), ranking order, response mapping, level names equal to `SkillLevel`, LIKE escaping.
 - **Loader** on SQLite: groups, disabled and inactive skills are loaded; the stamp changes on an import-like update and on new rows, not on curation.
 - **Endpoints** on the real app (`WebApplicationFactory`, real cookie login, in-memory SQLite): every row of the authorization table, the never-matched rules (SAT 3), a student who stays in the ranking after five wrong passwords, no e-mail in responses (SAT 5), the admin role check per request, a logged-in admin who keeps access after five wrong passwords, a deleted admin whose session ends at once, wildcard input matched literally and invalid input answered with a controlled 400 (SAT 12, 13), and what curation changes.
 - SQLite is not SQL Server, so the tests stick to ASCII text. Checked by hand on 2026-12-13 on a scratch LocalDB database (EnsureCreated + offline import + fictitious users): all endpoints, the generated SQL (parameterized LIKE with `ESCAPE`), search 25–40 ms, a ranking 13 ms with the graph cached, enabling the Digital collection (1,284 skills) 0.18 s, and an import by the CLI picked up by the running app within a minute.
 
 ### Open points
 - **Antiforgery** (decision 0001 card, ASVS 3.5.1, R08) isn't in place yet, so the curation `PUT`s aren't protected by a token. They're covered once the card switches it on for all state-changing endpoints.
-- **No endpoints yet for project skills and user skills** (projects have `/api/project` since #63; user skills are in #61): until they exist, matching can only be tried with seeded data.
+- **No endpoints yet for project skills and user skills** (projects have `/api/project` since #63; user skills are in #61, project skills in #71): until they exist, matching can only be tried with seeded data.
 - A JSON body of the wrong type gets a 400 whose message names a .NET type (framework default `AllowInputFormatterExceptionMessages`, all endpoints). No stack trace, but Tom decides whether to switch it off.
 - `UserController` still has its own `IsAdminAsync`; it could move to the Admin policy.
 - A ranking scores all eligible students in memory: fine for a few thousand students; pre-filter in SQL if that grows a lot. No rate limiting on these endpoints yet (R15).
+- **Follow-up: one `SkillLevel` converter** that refuses numbers and comma lists; #61/#71 then drop their own attributes. Today those endpoints also accept `3` and `"3"`, and .NET reads `"Beginner, Intermediate"` as Advanced (1 + 2 = 3). `allowIntegerValues: false` on `JsonStringEnumConverter` only stops the numbers, so the comma list needs its own check.
 - Explanations are English only.

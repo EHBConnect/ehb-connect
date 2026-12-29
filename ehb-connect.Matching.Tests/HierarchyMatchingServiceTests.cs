@@ -376,12 +376,23 @@ namespace ehb_connect.Matching.Tests
             Assert.Equal(expected, MatchOne(student, project).Explanation);
         }
 
-        [Fact]
-        public void Explanation_MentionsALevelShortfall()
+        [Theory]
+        [InlineData(1, 3, "Exact match: PostgreSQL. Has Beginner, Advanced required.")]
+        [InlineData(2, 4, "Exact match: PostgreSQL. Has Intermediate, Expert required.")]
+        [InlineData(null, 3, "Exact match: PostgreSQL. No level given, Advanced required.")]
+        [InlineData(3, 3, "Exact match: PostgreSQL.")]    // level met: nothing to explain
+        [InlineData(null, null, "Exact match: PostgreSQL.")] // no minimum
+        public void Explanation_MentionsALevelShortfall_ByName(int? level, int? minLevel, string expected)
         {
-            var match = MatchOne(PostgreSql, PostgreSql, level: 2, minLevel: 3);
+            Assert.Equal(expected, MatchOne(PostgreSql, PostgreSql, level, minLevel).Explanation);
+        }
 
-            Assert.Equal("Exact match: PostgreSQL. Level 2 of 3 required.", match.Explanation);
+        [Theory]
+        [InlineData(SkillLevels.Min - 1)]
+        [InlineData(SkillLevels.Max + 1)]
+        public void LevelName_OutsideTheRange_IsRejected(int level)
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => SkillLevels.NameOf(level));
         }
     }
 }

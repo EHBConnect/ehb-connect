@@ -221,13 +221,12 @@
 
         private static string ExplainLevel(int? studentLevel, int? minLevel, double factor)
         {
-            if (factor >= 1 || minLevel is null)
+            if (factor >= 1 || minLevel is not { } required)
             {
                 return string.Empty;
             }
-            return studentLevel is null
-                ? $" Level unknown; level {minLevel} required."
-                : $" Level {studentLevel} of {minLevel} required.";
+            var has = studentLevel is { } level ? $"Has {SkillLevels.NameOf(level)}" : "No level given";
+            return $" {has}, {SkillLevels.NameOf(required)} required.";
         }
 
         private readonly record struct Relation(MatchKind Kind, double Score, int? ViaSkillId)

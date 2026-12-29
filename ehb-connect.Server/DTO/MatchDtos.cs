@@ -13,13 +13,15 @@ namespace ehb_connect.Server.DTO
     public record SkillRefDto(int SkillId, string Name);
 
     // How one project skill was matched, with the matcher's explanation.
+    // MinLevel: Beginner, Intermediate, Advanced or Expert (a name, like the project skill and user
+    // skill endpoints); null when the project sets no minimum.
     // Kind: Exact, ParentChild, Sibling, EssentialRelation, SameGroup or None.
     // MatchedBy: the student's skill that matched (null for None). Via: the shared parent (Sibling)
     // or skill group (SameGroup), otherwise null.
     public record SkillMatchDto(
         SkillRefDto ProjectSkill,
         bool IsRequired,
-        int? MinLevel,
+        string? MinLevel,
         string Kind,
         double Score,
         double RelationScore,

@@ -49,7 +49,7 @@ namespace ehb_connect.Server.Skills
                 .Select(m => new SkillMatchDto(
                     Ref(graph, m.ProjectSkillId),
                     m.IsRequired,
-                    minLevels.GetValueOrDefault(m.ProjectSkillId),
+                    minLevels.GetValueOrDefault(m.ProjectSkillId) is { } minLevel ? SkillLevels.NameOf(minLevel) : null,
                     m.Kind.ToString(),
                     Round(m.Score),
                     Round(m.RelationScore),

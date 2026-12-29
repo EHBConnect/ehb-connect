@@ -1,5 +1,6 @@
 using ehb_connect.Matching;
 using ehb_connect.Server.DTO;
+using ehb_connect.Server.Models;
 using ehb_connect.Server.Skills;
 
 namespace ehb_connect.Server.Tests
@@ -69,7 +70,7 @@ namespace ehb_connect.Server.Tests
             var postgres = dto.Skills[0];
             Assert.Equal(new SkillRefDto(2, "PostgreSQL"), postgres.ProjectSkill);
             Assert.True(postgres.IsRequired);
-            Assert.Equal(3, postgres.MinLevel);
+            Assert.Equal("Advanced", postgres.MinLevel);
             Assert.Equal("Sibling", postgres.Kind);
             Assert.Equal(new SkillRefDto(3, "MySQL"), postgres.MatchedBy);
             Assert.Equal(new SkillRefDto(1, "database management systems"), postgres.Via);
@@ -112,7 +113,16 @@ namespace ehb_connect.Server.Tests
             Assert.Equal("Exact", postgres.Kind);
             Assert.Equal(1.0, postgres.RelationScore);
             Assert.Equal(0.5, postgres.LevelFactor);
-            Assert.EndsWith("Level 1 of 3 required.", postgres.Explanation);
+            Assert.EndsWith("Has Beginner, Advanced required.", postgres.Explanation);
+        }
+
+        // The matcher has its own level names, because it doesn't know Server's enum. They must stay the same.
+        [Fact]
+        public void The_matcher_and_SkillLevel_use_the_same_levels_and_names()
+        {
+            Assert.Equal(
+                Enum.GetValues<SkillLevel>().Select(l => ((int)l, l.ToString())),
+                Enumerable.Range(SkillLevels.Min, SkillLevels.Max).Select(l => (l, SkillLevels.NameOf(l))));
         }
     }
 

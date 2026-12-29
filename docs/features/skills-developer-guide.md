@@ -121,7 +121,7 @@ GET /api/projects/1/match
   "skills": [
     {
       "projectSkill": { "skillId": 13576, "name": "PostgreSQL" },
-      "isRequired": true, "minLevel": 3,
+      "isRequired": true, "minLevel": "Advanced",
       "kind": "Sibling", "score": 0.5, "relationScore": 0.5, "levelFactor": 1,
       "matchedBy": { "skillId": 5978, "name": "MySQL" },
       "via": { "skillId": 5340, "name": "database management systems" },
@@ -144,8 +144,8 @@ How to read it:
 - `skills`: one entry per project skill, required ones first. Show `explanation` to the user; it's always filled in (English).
 - `kind`: `Exact`, `ParentChild`, `Sibling`, `EssentialRelation`, `SameGroup` or `None`.
 - `matchedBy`: the student's skill that matched (`null` for `None`). `via`: the shared parent or group (`null` otherwise).
-- `levelFactor` < 1: the student's level is below `minLevel`; the explanation then ends with e.g. *"Level 1 of 3 required."*
-- Levels are numbers: 1 Beginner, 2 Intermediate, 3 Advanced, 4 Expert.
+- `minLevel`: `Beginner`, `Intermediate`, `Advanced` or `Expert`; `null` when the project sets no minimum. Always a name in the API, the same as in the user skill (#61) and project skill (#71) endpoints. The database and the C# matcher use the numbers 1 to 4.
+- `levelFactor` < 1: the student's level is below `minLevel`, or unknown; the explanation then ends with e.g. *"Has Beginner, Advanced required."* or *"No level given, Advanced required."*
 
 Errors: unknown project → 404 `{"message":"Project not found"}`, not logged in → 401.
 
@@ -231,12 +231,14 @@ export interface PublicProfile {
   profileUpdatedAt: string;
 }
 
+export type SkillLevel = 'Beginner' | 'Intermediate' | 'Advanced' | 'Expert';
+
 export type MatchKind = 'Exact' | 'ParentChild' | 'Sibling' | 'EssentialRelation' | 'SameGroup' | 'None';
 
 export interface SkillMatch {
   projectSkill: SkillRef;
   isRequired: boolean;
-  minLevel: number | null;
+  minLevel: SkillLevel | null;
   kind: MatchKind;
   score: number;
   relationScore: number;
@@ -446,7 +448,7 @@ var result = await skillGap.CompareAsync(
 // result.Skills[0].Explanation == "Matched via MySQL → database management systems ← PostgreSQL: ..."
 ```
 
-- `StudentSkill(SkillId, Level, IsConfirmed = true)`: level 1–4 or `null`; unconfirmed skills are ignored.
+- `StudentSkill(SkillId, Level, IsConfirmed = true)`: level 1–4 (`(int)SkillLevel.Advanced` = 3) or `null`; unconfirmed skills are ignored.
 - `ProjectSkillRequirement(SkillId, IsRequired = true, MinLevel = null, Weight = null)`: each skill at most once, weight > 0.
 - `MatchResult`: `Score` (0–1), `MissingRequiredCount`, `Skills` (one `SkillMatch` per requirement, in the order you passed them). To turn it into the API's DTO: `MatchDtoMapper.ToDto(...)`.
 - Always get the graph from `ISkillGraphProvider`. Never build a `SkillGraph` from the database yourself (see pitfalls). `Invalidate()` forces a reload on the next request; you only need it if your code changes the catalogue in the web app itself.
@@ -509,7 +511,7 @@ The role applies on your next request, no new login needed.
 **6. Test data for matching.** There are no endpoints for project skills or user skills yet, so add them in SQL. Use fictitious accounts only (dev rule 15):
 
 ```sql
--- 3. A project owned by Sam that needs PostgreSQL (required, level 3) and Angular (optional)
+-- 3. A project owned by Sam that needs PostgreSQL (required, Advanced = 3) and Angular (optional)
 DECLARE @owner nvarchar(450) = (SELECT Id FROM Users WHERE Email = 'sam@example.com');
 DECLARE @student nvarchar(450) = (SELECT Id FROM Users WHERE Email = 'lena@example.com');
 

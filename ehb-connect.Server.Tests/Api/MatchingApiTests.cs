@@ -90,6 +90,18 @@ namespace ehb_connect.Server.Tests.Api
         }
 
         [Fact]
+        public async Task The_minimum_level_is_a_name_in_the_json_or_null()
+        {
+            var client = await _api.LoginAsync("Owner");
+
+            var json = await client.GetStringAsync(Candidates());
+
+            var skills = JsonDocument.Parse(json).RootElement.GetProperty("candidates")[0].GetProperty("skills");
+            Assert.Equal("Advanced", skills[0].GetProperty("minLevel").GetString()); // PostgreSQL
+            Assert.Equal(JsonValueKind.Null, skills[1].GetProperty("minLevel").ValueKind); // C#: no minimum
+        }
+
+        [Fact]
         public async Task Take_limits_the_ranking()
         {
             var ranking = await RankingAsOwnerAsync("?take=1");

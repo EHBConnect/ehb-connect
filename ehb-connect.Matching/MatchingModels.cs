@@ -6,6 +6,16 @@
         public const int Min = 1;
         public const int Max = 4;
 
+        /// <summary>The level's name, for explanations and responses. The same names as Server's SkillLevel (tested there).</summary>
+        public static string NameOf(int level) => level switch
+        {
+            1 => "Beginner",
+            2 => "Intermediate",
+            3 => "Advanced",
+            4 => "Expert",
+            _ => throw new ArgumentOutOfRangeException(nameof(level), level, $"Level must be between {Min} and {Max}."),
+        };
+
         internal static void Validate(int? level, string paramName)
         {
             if (level is < Min or > Max)
