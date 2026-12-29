@@ -27,9 +27,8 @@ h1 {
 .avatar {
   width: 100px;
   height: 100px;
-  background: #334155;
   border-radius: 50%;
-  margin: 0 auto 12px;
+  object-fit: cover;
 }
 
 .right {
@@ -43,11 +42,11 @@ h1 {
   margin: 20px 0;
 }
 
-  .fields > div,
-  .full-width {
-    border-bottom: 1px solid #334155;
-    padding-bottom: 16px;
-  }
+.fields > div,
+.full-width {
+  border-bottom: 1px solid #334155;
+  padding-bottom: 16px;
+}
 
 label {
   display: block;
@@ -80,12 +79,12 @@ input[type="text"] {
   margin: 8px 0 16px;
 }
 
-  .skill-tags span {
-    background: #334155;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 13px;
-  }
+.skill-tags span {
+  background: #334155;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
 
 .bottom {
   display: flex;
@@ -113,4 +112,25 @@ button {
   border-radius: 6px;
   cursor: pointer;
   font-weight: 500;
+}
+
+@media (max-width: 700px) {
+  .profile-box {
+    flex-direction: column;
+    padding: 20px;
+    gap: 20px;
+  }
+
+  .left {
+    padding-top: 0;
+  }
+
+  .fields {
+    grid-template-columns: 1fr;
+  }
+
+  .bottom {
+    flex-direction: column;
+    gap: 16px;
+  }
 }

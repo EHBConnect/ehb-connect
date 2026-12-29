@@ -3,7 +3,7 @@
 
   <div class="profile-box">
     <div class="left">
-      <div class="avatar"></div>
+      <img src="user-circle.png" alt="Profile picture" class="avatar" />
       <p>Name User</p>
     </div>
 
@@ -12,48 +12,46 @@
 
       <div class="fields">
         <div>
-          <label>First Name</label>
-          <input type="text" />
+          <label for="firstName">First Name</label>
+          <input id="firstName" type="text" />
         </div>
         <div>
-          <label>Last Name</label>
-          <input type="text" />
+          <label for="lastName">Last Name</label>
+          <input id="lastName" type="text" />
         </div>
         <div>
-          <label>Campus</label>
-          <input type="text" />
+          <label for="campus">Campus</label>
+          <input id="campus" type="text" />
         </div>
         <div>
-          <label>Programme</label>
-          <input type="text" />
+          <label for="programme">Programme</label>
+          <input id="programme" type="text" />
         </div>
         <div>
-          <label>Availability</label>
-          <input type="text" />
+          <label for="availability">Availability</label>
+          <input id="availability" type="text" />
         </div>
       </div>
 
       <div class="skills">
         <h4>Skills Offered</h4>
         <div class="skill-tags">
-          <span>Label</span>
-          <span>Label</span>
-          <span>Label</span>
+          <span>Skill 1</span>
+          <span>Skill 2</span>
         </div>
 
         <h4>Skills Wanted</h4>
         <div class="skill-tags">
-          <span>Label</span>
-          <span>Label</span>
-          <span>Label</span>
+          <span>Skill 3</span>
+          <span>Skill 4</span>
         </div>
       </div>
 
       <div class="bottom">
-        <label class="checkbox-field">
-          <input type="checkbox" />
-          Visible to others
-        </label>
+        <div class="checkbox-field">
+          <input type="checkbox" id="visible" checked />
+          <label for="visible">Visible to others</label>
+        </div>
         <button>Save Changes</button>
       </div>
     </div>
