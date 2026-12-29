@@ -15,6 +15,9 @@ namespace ehb_connect.Server.Esco
     {
         public const string Name = "import-esco";
 
+        /// <summary>Warnings printed per run; a broken download could skip thousands of items.</summary>
+        private const int MaxPrintedWarnings = 50;
+
         private const string Usage = """
             Usage: dotnet run --project ehb-connect.Server -- import-esco [options]
 
@@ -23,6 +26,8 @@ namespace ehb_connect.Server.Esco
               --offline                  Use cached pages only; no network.
               --refresh                  Download every page again, overwriting the cache.
               --allow-mass-deactivation  Allow deactivating more than 5% of the active skills or occupations.
+              --allow-mass-deletion      Allow deleting more than 5% of the rows of one link table
+                                         (hierarchy, relations, labels, collections or occupation skills).
               --help                     Show this text.
 
             Settings: section "Esco" in appsettings.json (Version, CacheDirectory, ...).
@@ -106,7 +111,7 @@ namespace ehb_connect.Server.Esco
             var sync = new EscoDatabaseSync(db, Log);
 
             var snapshot = flags.NoDatabase ? CatalogueSnapshot.Empty : await sync.LoadSnapshotAsync(cancellationToken);
-            var plan = EscoSyncPlanner.Plan(catalogue, snapshot, options.MaxDeactivationFraction, flags.AllowMassDeactivation);
+            var plan = EscoSyncPlanner.Plan(catalogue, snapshot, options.MaxDeactivationFraction, flags.AllowMassDeactivation, flags.AllowMassDeletion);
             PrintPlan(plan, snapshot, Log);
 
             if (plan.IsBlocked)
@@ -123,7 +128,7 @@ namespace ehb_connect.Server.Esco
 
             // 4. Apply in one transaction.
             await sync.ApplyAsync(plan, snapshot, DateTime.UtcNow, cancellationToken);
-            Log("Import done. New skills start disabled (IsEnabled = false): curation stays a dev decision.");
+            Log($"Import done{(plan.Warnings.Count > 0 ? $" with {plan.Warnings.Count} warnings, see above" : "")}. New skills start disabled (IsEnabled = false): curation stays a dev decision.");
             return 0;
         }
 
@@ -145,13 +150,22 @@ namespace ehb_connect.Server.Esco
         {
             log($"Database now: {snapshot.Skills.Count} ESCO skills/groups ({snapshot.Skills.Count(s => s.IsActive)} active), " +
                 $"{snapshot.Occupations.Count} occupations");
-            log($"Plan  skills/groups     +{plan.Skills.Inserted.Count} ~{plan.Skills.Updated.Count} deactivate {plan.Skills.Deactivated.Count} (unchanged {plan.Skills.Unchanged})");
+            log($"Plan  skills/groups     +{plan.Skills.Inserted.Count} ~{plan.Skills.Updated.Count} deactivate {plan.Skills.Deactivated.Count} (unchanged {plan.Skills.Unchanged}, skipped but kept {plan.Skills.Kept.Count})");
             log($"      hierarchy         {Links(plan.Hierarchy)}");
             log($"      relations         {Links(plan.Relations)}");
             log($"      labels            {Links(plan.Labels)}");
             log($"      collections       {Links(plan.Collections)}");
-            log($"      occupations       +{plan.Occupations.Inserted.Count} ~{plan.Occupations.Updated.Count} deactivate {plan.Occupations.Deactivated.Count} (unchanged {plan.Occupations.Unchanged})");
+            log($"      occupations       +{plan.Occupations.Inserted.Count} ~{plan.Occupations.Updated.Count} deactivate {plan.Occupations.Deactivated.Count} (unchanged {plan.Occupations.Unchanged}, skipped but kept {plan.Occupations.Kept.Count})");
             log($"      occupation skills {Links(plan.OccupationSkills)}");
+
+            foreach (var warning in plan.Warnings.Take(MaxPrintedWarnings))
+            {
+                log($"WARNING {warning}");
+            }
+            if (plan.Warnings.Count > MaxPrintedWarnings)
+            {
+                log($"WARNING … and {plan.Warnings.Count - MaxPrintedWarnings} more skipped items");
+            }
 
             static string Links<TDesired, TExisting>(LinkChanges<TDesired, TExisting> changes) =>
                 $"+{changes.Added.Count} ~{changes.Changed.Count} -{changes.Removed.Count}";
@@ -171,6 +185,7 @@ namespace ehb_connect.Server.Esco
                     case "--offline": flags.Offline = true; break;
                     case "--refresh": flags.Refresh = true; break;
                     case "--allow-mass-deactivation": flags.AllowMassDeactivation = true; break;
+                    case "--allow-mass-deletion": flags.AllowMassDeletion = true; break;
                     case "--help": flags.Help = true; break;
                     default:
                         error = $"Unknown option '{arg}'.";
@@ -193,6 +208,7 @@ namespace ehb_connect.Server.Esco
             public bool Offline { get; set; }
             public bool Refresh { get; set; }
             public bool AllowMassDeactivation { get; set; }
+            public bool AllowMassDeletion { get; set; }
             public bool Help { get; set; }
         }
     }

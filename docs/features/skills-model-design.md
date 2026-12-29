@@ -16,7 +16,7 @@ Skills are the core of the matching system. A flat list of skill names only supp
 | 6 | Architecture | **Matcher as a separate pure class library + test project.** Models stay in `ehb-connect.Server` for now; extracting a data project is a later, team-coordinated refactor. See Architecture |
 | 7 | "LookingFor" | Kept in the model, not exposed: every UserSkill defaults to Offered; no endpoint, DTO or UI sets LookingFor, and matching only uses Offered. To be decided by the team when skill exchange comes up; enabling it needs no migration. |
 | 8 | Occupations that disappear from ESCO | **Deactivate, like skills.** `Occupation` gets `IsActive` + `LastSyncedAt`; never deleted |
-| 9 | Links that disappear from ESCO | **Link tables mirror ESCO.** Hierarchy, relations, labels, collections and occupation skills that ESCO dropped are removed (only rows where both ends are ESCO items). Skills and occupations themselves are never deleted |
+| 9 | Links that disappear from ESCO | **Link tables mirror ESCO.** Hierarchy, relations, labels, collections and occupation skills that ESCO dropped are removed (only rows where both ends are ESCO items), and a run that would delete more than 5% of one table stops. Skills and occupations themselves are never deleted |
 | 10 | Where the importer code lives | **Separate pure library `ehb-connect.Esco`** (download, cache, parsing, dedup, sync plan) + `ehb-connect.Esco.Tests`. Server only runs the command and applies the plan with EF. See ESCO importer |
 
 ## What ESCO gives us (checked against the live API, v1.2.0)
@@ -165,6 +165,7 @@ For each skill a project asks for, find the best match among the student's confi
 1. **Download** (`EscoApiClient`, `EscoDownloader`): at most **4 requests in flight** (one shared semaphore), a 250 ms pause after each request, and **retries with backoff**: up to 5 attempts, waits of 2 → 4 → 8 → 16 s (±20% jitter, capped at 60 s), the server's `Retry-After` honoured. Retried: timeouts, network errors, 408, 429, 5xx. Not retried: other 4xx and ESCO's "invalid version" 500. One cheap version check before the first download fails fast on a typo.
    Hand-written instead of Polly: no new package, and the whole policy fits on one screen (`EscoRetryPolicy`).
 2. **Cache** (`EscoPageCache`): raw responses, gzip, one file per page in `%LOCALAPPDATA%/ehb-connect/esco-cache/v1.2.0/<listing>/limit-100/` (outside the repo; `Esco:CacheDirectory` to change). Written to a temp file and renamed, so an interrupted run never leaves a half page. Raw, so a parser fix needs no new download. A released ESCO version never changes, so the cache never expires (`--refresh` to download anyway).
+   Because it never expires, **a page is only cached after it passed validation**: readable JSON, the same total as page 0, the expected number of items, no URI twice, and every item with an ESCO URI and an English name. A page that fails is downloaded again in the next run, also when an older version of the importer had already cached it. Offline, the cache is used as it is.
 3. **Completeness check** (`EscoCompleteness`): per listing, the same total on every page, every page full except the last, no URI twice, never 0 items. Otherwise the run stops before writing anything. This is what makes deactivation safe.
 4. **Parse and deduplicate** (`EscoPageParser`, `EscoCatalogueBuilder`): English and Dutch only. URIs and labels are compared ignoring case, like SQL Server's default collation, so the unique indexes never see two values the importer thought were different.
    - Links seen from both ends become one row. Hierarchy type follows the parent (group → `BroaderGroup`, skill → `BroaderSkill`).
@@ -172,12 +173,19 @@ For each skill a project asks for, find the best match among the student's confi
    - Labels: trimmed; a preferred label wins over the same alternative; empty or > 256 characters skipped.
    - Self links and links to items we don't have are dropped.
    - Collections are stored by ESCO title (the Digital URI is a bare UUID).
+   - An item without an English name or a valid ESCO URI can't be stored. It's **skipped, but remembered**, so the plan doesn't take it for absent.
    - Every merge, drop and shortening is counted in a report printed by every run.
 5. **Plan** (`EscoSyncPlanner`, pure): compares the catalogue with what's in the database (ESCO rows only, by URI).
    - New → insert (`IsActive = true`, `IsEnabled = false`). Changed → update. Back in ESCO → reactivate.
-   - Gone from ESCO → `IsActive = false`, **never deleted** (`UserSkill`/`ProjectSkill` rows keep working). Same for occupations.
+   - Absent: the URI isn't in the response at all → `IsActive = false`, **never deleted** (`UserSkill`/`ProjectSkill` rows keep working). Same for occupations.
+   - Skipped: in the response, but invalid → **keeps its current state**, with all its links and labels, and is listed as a warning in the run summary (the first 50).
    - Link tables mirror ESCO (decision 9).
-   - **Guard:** if more than 5% of the active skills (or occupations) would be deactivated, the run stops unless `--allow-mass-deactivation` is given.
+   - **Guards:** the completeness check counts items, not what's inside them, so ESCO could send every skill but no relations. The run stops when it would
+     - deactivate more than 5% of the active skills (or occupations), unless `--allow-mass-deactivation` is given;
+     - delete more than 5% of the existing ESCO rows of one link table (`SkillHierarchy`, `SkillRelation`, `SkillLabel`, `SkillCollection`, `OccupationSkill`), unless `--allow-mass-deletion` is given.
+
+     The version is pinned, so a normal run deactivates and deletes about nothing: a tripped guard almost always means a bad response. Page validation can't see missing links, so those pages may be cached: run again with `--refresh` first. Only a new ESCO version should need the options. They are separate because deactivating keeps the rows and deleting doesn't. The message names every table over the limit.
+   - Not guarded: a text field that ESCO sends empty (description, Dutch name) is updated to empty. A run with `--refresh` restores it once ESCO sends it again.
    - EhB skills, links that involve them, and `IsEnabled` aren't in the snapshot, so the importer can't change them.
 6. **Apply** (`EscoDatabaseSync`, Server): **one transaction**, in this order: skills/groups → hierarchy → relations → labels (en + nl) → collections → occupations → occupation skills. Change tracking off, `SaveChanges` per 2,000 rows. Updates write only the synced columns, never `IsEnabled`. If anything fails, everything rolls back.
 
@@ -186,14 +194,18 @@ For each skill a project asks for, find the best match among the student's confi
 dotnet run --project ehb-connect.Server -- import-esco --dry-run        # download + compare, write nothing
 dotnet run --project ehb-connect.Server -- import-esco                  # the real import
 ```
-Options: `--dry-run`, `--no-database` (dry run against an empty catalogue, no database needed), `--offline` (cache only), `--refresh`, `--allow-mass-deactivation`, `--help`.
+Options: `--dry-run`, `--no-database` (dry run against an empty catalogue, no database needed), `--offline` (cache only), `--refresh`, `--allow-mass-deactivation`, `--allow-mass-deletion`, `--help`.
 A real import needs the tables of the new model: apply the `SkillsModel` migration first (see Migration). `--no-database` works without it and shows what an import would do.
 
 ### Tested (`ehb-connect.Esco.Tests`)
-Parsing (on trimmed real ESCO responses), retry and backoff, the 4-request limit, paging and the completeness check, the cache, every dedup rule, and the upsert rules (insert, update, deactivate, reactivate, the 5% guard, link changes). No network, no database.
+Parsing (on trimmed real ESCO responses), retry and backoff, the 4-request limit, paging and the completeness check, the cache (only validated pages), every dedup rule, and the upsert rules (insert, update, deactivate, reactivate, both 5% guards, skipped items, link changes). No network, no database.
 Not unit-tested: the EF part (`EscoDatabaseSync`), because that would need a database package. Checked by hand on 2026-12-13 in a throwaway LocalDB database created from the model's script (`dotnet ef dbcontext script`, no migration):
 - First import: all ~300,000 rows in 16 seconds; counts equal the catalogue; no unique index fired.
 - Second import: nothing planned, nothing written.
 - After simulated drift (enabled skill, changed name, deactivated skill back in ESCO, skill and occupation gone from ESCO, deleted label, stray link and collection, an EhB skill under an ESCO group): the plan was exactly those changes. `IsEnabled` stayed as set, the gone items were deactivated and kept, and the EhB skill, its link and its label were untouched.
+
+Checked again on 2026-12-29 in a throwaway LocalDB database created with the migrations, with altered copies of the cache:
+- All skills but no hierarchy links: the run stopped before writing, and all 20,822 links were still there.
+- One skill and one occupation without an English name: two warnings, nothing changed; both kept their state, links and labels.
 
 **For PR 3:** a skill that left ESCO can still have `IsEnabled = true`. Autocomplete and matching must filter on `IsEnabled AND IsActive`.

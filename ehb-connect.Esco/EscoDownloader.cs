@@ -58,11 +58,11 @@ namespace ehb_connect.Esco
             var downloaded = 0;
             var done = 0;
 
-            async Task<EscoPage> Fetch(int pageIndex, int pageCount)
+            async Task<EscoPage> Fetch(int pageIndex, int pageCount, int? expectedTotal)
             {
                 try
                 {
-                    var (page, cached) = await GetPageAsync(listing, pageIndex, failFast.Token).ConfigureAwait(false);
+                    var (page, cached) = await GetPageAsync(listing, pageIndex, expectedTotal, failFast.Token).ConfigureAwait(false);
                     if (cached)
                     {
                         Interlocked.Increment(ref fromCache);
@@ -86,10 +86,10 @@ namespace ehb_connect.Esco
             }
 
             // Page 0 tells us the total, and so the number of pages.
-            var first = await Fetch(0, 0).ConfigureAwait(false);
+            var first = await Fetch(0, 0, null).ConfigureAwait(false);
             var pageCount = EscoCompleteness.PageCount(first.Total, _options.PageSize);
             var rest = await Task.WhenAll(
-                Enumerable.Range(1, pageCount - 1).Select(i => Fetch(i, pageCount))).ConfigureAwait(false);
+                Enumerable.Range(1, pageCount - 1).Select(i => Fetch(i, pageCount, first.Total))).ConfigureAwait(false);
 
             var concepts = EscoCompleteness.Check(listing, [first, .. rest], _options.PageSize);
             _log?.Invoke(
@@ -99,14 +99,14 @@ namespace ehb_connect.Esco
         }
 
         private async Task<(EscoPage Page, bool FromCache)> GetPageAsync(
-            EscoListing listing, int pageIndex, CancellationToken cancellationToken)
+            EscoListing listing, int pageIndex, int? expectedTotal, CancellationToken cancellationToken)
         {
             if (_mode != EscoDownloadMode.Refresh)
             {
                 var cached = await _cache.TryReadAsync(listing, _options.PageSize, pageIndex, cancellationToken).ConfigureAwait(false);
-                if (cached is not null)
+                if (cached is not null && UsableFromCache(listing, pageIndex, expectedTotal, cached) is { } cachedPage)
                 {
-                    return (EscoPageParser.Parse(cached), true);
+                    return (cachedPage, true);
                 }
             }
 
@@ -119,9 +119,48 @@ namespace ehb_connect.Esco
             await EnsureVersionCheckedAsync(cancellationToken).ConfigureAwait(false);
 
             var json = await _source.GetPageAsync(listing, pageIndex, cancellationToken).ConfigureAwait(false);
-            var page = EscoPageParser.Parse(json); // parse first: never cache a response we can't read
-            await _cache.WriteAsync(listing, _options.PageSize, pageIndex, json, cancellationToken).ConfigureAwait(false);
+            var page = EscoPageParser.Parse(json); // throws when we can't read it, so it's never cached
+
+            // The cache never expires, so a bad page in it would come back in every run. This run still
+            // gets the page: the completeness check and the builder decide what to do with it.
+            if (EscoCompleteness.PageProblem(page, pageIndex, _options.PageSize, expectedTotal) is { } problem)
+            {
+                _log?.Invoke($"{listing.Name}: page {pageIndex} is not cached: {problem}.");
+            }
+            else
+            {
+                await _cache.WriteAsync(listing, _options.PageSize, pageIndex, json, cancellationToken).ConfigureAwait(false);
+            }
             return (page, false);
+        }
+
+        /// <summary>
+        /// The cached page, or null when it must be downloaded again: a cache written before pages
+        /// were validated can hold bad ones. Offline there is no second chance, so the page is used as it is.
+        /// </summary>
+        private EscoPage? UsableFromCache(EscoListing listing, int pageIndex, int? expectedTotal, string json)
+        {
+            if (_mode == EscoDownloadMode.Offline)
+            {
+                return EscoPageParser.Parse(json);
+            }
+
+            string? problem;
+            try
+            {
+                var page = EscoPageParser.Parse(json);
+                problem = EscoCompleteness.PageProblem(page, pageIndex, _options.PageSize, expectedTotal);
+                if (problem is null)
+                {
+                    return page;
+                }
+            }
+            catch (EscoFormatException ex)
+            {
+                problem = ex.Message.TrimEnd('.');
+            }
+            _log?.Invoke($"{listing.Name}: cached page {pageIndex} is downloaded again: {problem}.");
+            return null;
         }
 
         /// <summary>Once per run, and only when something must be downloaded.</summary>
@@ -159,6 +198,40 @@ namespace ehb_connect.Esco
             ArgumentOutOfRangeException.ThrowIfNegative(total);
             ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
             return total == 0 ? 1 : (total + pageSize - 1) / pageSize;
+        }
+
+        private static int ExpectedItems(int total, int pageIndex, int pageSize) =>
+            Math.Clamp(total - pageIndex * pageSize, 0, pageSize);
+
+        /// <summary>
+        /// Why a page must not be cached, or null when it's fine: the right total and number of items,
+        /// no URI twice, and every item usable (an ESCO URI and an English name).
+        /// </summary>
+        public static string? PageProblem(EscoPage page, int pageIndex, int pageSize, int? expectedTotal = null)
+        {
+            ArgumentNullException.ThrowIfNull(page);
+
+            if (page.Total == 0)
+            {
+                return "ESCO reports 0 items";
+            }
+            if (expectedTotal is { } total && page.Total != total)
+            {
+                return $"it reports {page.Total} items in total, page 0 reports {total}";
+            }
+
+            var expected = ExpectedItems(page.Total, pageIndex, pageSize);
+            if (page.Concepts.Count != expected)
+            {
+                return $"it has {page.Concepts.Count} items, {expected} expected";
+            }
+            if (page.Concepts.DistinctBy(c => c.Uri, StringComparer.OrdinalIgnoreCase).Count() != expected)
+            {
+                return "it holds the same item twice";
+            }
+
+            var unusable = page.Concepts.Count(c => EscoCatalogueBuilder.SkipReason(c) is not null);
+            return unusable == 0 ? null : $"{unusable} items have no valid ESCO URI or no English name";
         }
 
         /// <summary>
@@ -199,10 +272,10 @@ namespace ehb_connect.Esco
                 if (page.Total != total)
                 {
                     throw new EscoIncompleteDownloadException(
-                        $"{listing.Name}: ESCO's total changed during the download ({total} on page 0, {page.Total} on page {i}). Run the import again.");
+                        $"{listing.Name}: ESCO's total changed during the download ({total} on page 0, {page.Total} on page {i}). Run the import again with --refresh.");
                 }
 
-                var expected = i < pageCount - 1 ? pageSize : total - (pageCount - 1) * pageSize;
+                var expected = ExpectedItems(total, i, pageSize);
                 if (page.Concepts.Count != expected)
                 {
                     throw new EscoIncompleteDownloadException(
@@ -215,7 +288,7 @@ namespace ehb_connect.Esco
                     {
                         // A duplicate means another item is missing: the paging shifted under us.
                         throw new EscoIncompleteDownloadException(
-                            $"{listing.Name}: {concept.Uri} appears on more than one page, so another item is missing. Run the import again.");
+                            $"{listing.Name}: {concept.Uri} appears on more than one page, so another item is missing. Run the import again with --refresh.");
                     }
                     all.Add(concept);
                 }

@@ -58,6 +58,9 @@ namespace ehb_connect.Esco
 
     public sealed record CatalogueOccupationSkill(string OccupationUri, string SkillUri, bool IsEssential);
 
+    /// <summary>A skill, group or occupation the builder skipped, and why.</summary>
+    public sealed record CatalogueSkippedItem(string Uri, string Reason);
+
     /// <summary>What the builder merged, shortened or dropped, so a run can be checked at a glance.</summary>
     public sealed class EscoCatalogueReport
     {
@@ -105,6 +108,14 @@ namespace ehb_connect.Esco
         public required IReadOnlyList<CatalogueCollection> Collections { get; init; }
         public required IReadOnlyList<CatalogueOccupation> Occupations { get; init; }
         public required IReadOnlyList<CatalogueOccupationSkill> OccupationSkills { get; init; }
+
+        /// <summary>
+        /// Items that were in ESCO's response but can't be used, so they are in none of the lists above
+        /// (and neither are their links). They are not absent from ESCO: the planner leaves what we
+        /// already have of them alone, and the run lists them as warnings.
+        /// </summary>
+        public required IReadOnlyList<CatalogueSkippedItem> Skipped { get; init; }
+
         public required EscoCatalogueReport Report { get; init; }
     }
 }
