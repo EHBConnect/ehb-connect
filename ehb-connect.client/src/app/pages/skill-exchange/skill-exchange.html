@@ -2,31 +2,42 @@
   <h1>Skill Exchange</h1>
 
   <div class="tabs">
-    <button class="active">Looking For Help</button>
-    <button>Offering Help</button>
+    <button [class.active]="activeTab === 'looking'" (click)="setTab('looking')">Looking For Help</button>
+    <button [class.active]="activeTab === 'offering'" (click)="setTab('offering')">Offering Help</button>
   </div>
 
   <div class="search">
-    <input type="text" placeholder="Search by skill or keyword" />
+    <input type="text" placeholder="Search by skill or keyword" aria-label="Search by skill or keyword" />
+    @if (activeTab === 'looking') {
+    <!-- TODO Greet: koppel aan SkillService om een nieuwe "looking for help" aanvraag te maken -->
+    <button class="ask-btn">Ask for help</button>
+    }
   </div>
 
   <div class="skill-list">
+    @if (activeTab === 'looking') {
     <div class="skill-card">
       <div class="skill-image"></div>
       <div class="skill-content">
-        <h3>Title</h3>
+        <h3>Looking for Skill</h3>
         <p>Dummy description.</p>
-        <button>Button</button>
+        <button (click)="contact(1)">Contact</button> <!-- "contact(1)" is een dummy id, anders faalt de app bij het runnen-->
+        <!-- TODO Greet: vervang dummy data door echte skills van SkillService -->
       </div>
     </div>
+    }
 
+    @if (activeTab === 'offering') {
     <div class="skill-card">
       <div class="skill-image"></div>
       <div class="skill-content">
-        <h3>Title</h3>
+        <h3>Offering Skill</h3>
         <p>Dummy description.</p>
-        <button>Button</button>
+        <button>Add short description</button>
+        <!-- TODO Greet: alleen tonen als er later een beschrijvingsveld in de ERD komt -->
+        <!-- Als een beschrijving van de skill niet mogelijk is, laten we die optie gewoon weg -->
       </div>
     </div>
+    }
   </div>
 </div>
