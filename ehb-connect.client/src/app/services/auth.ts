@@ -13,7 +13,7 @@ export interface RegisterRequest {
   availability?: string;
 }
 
-//what the backend answers back (a message + the new user id)
+//what the backend answers back (a message)
 export interface RegisterResponse {
   message: string;
 }
