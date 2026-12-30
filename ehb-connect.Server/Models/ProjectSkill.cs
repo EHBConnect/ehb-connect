@@ -19,7 +19,10 @@ namespace ehb_connect.Server.Models
 
         public SkillLevel? MinLevel { get; set; }
 
-        /// <summary>Relative importance for matching. Null means the default weight; must be positive.</summary>
+        /// <summary>
+        /// Relative importance for matching. Not settable by users (skills design, decision 16), so normally null:
+        /// the matcher's default weight. The database only accepts positive values.
+        /// </summary>
         public double? Weight { get; set; }
     }
 }

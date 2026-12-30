@@ -46,9 +46,9 @@ updates:
       - dependency-name: "karma-jasmine"
         update-types: ["version-update:semver-major"]
 
-  # ASP.NET Core back end and the .NET test project (the Matching library has no packages)
+  # ASP.NET Core back end and the .NET test projects (the Matching and Esco libraries have no packages)
   - package-ecosystem: "nuget"
-    directories: ["/ehb-connect.Server", "/ehb-connect.Matching.Tests"]
+    directories: ["/ehb-connect.Server", "/ehb-connect.Server.Tests", "/ehb-connect.Matching.Tests", "/ehb-connect.Esco.Tests"]
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5

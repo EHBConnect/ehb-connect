@@ -44,10 +44,6 @@
             {
                 ArgumentNullException.ThrowIfNull(requirement, nameof(projectSkills));
                 SkillLevels.Validate(requirement.MinLevel, nameof(projectSkills));
-                if (requirement.Weight is { } w && (!(w > 0) || double.IsInfinity(w)))
-                {
-                    throw new ArgumentOutOfRangeException(nameof(projectSkills), w, "Weight must be a positive number.");
-                }
                 if (!seen.Add(requirement.SkillId))
                 {
                     throw new ArgumentException($"Project skill {requirement.SkillId} is listed twice.", nameof(projectSkills));
@@ -68,7 +64,7 @@
                 var match = BestMatch(graph, confirmed, requirement);
                 matches.Add(match);
 
-                var weight = (requirement.Weight ?? _options.DefaultWeight)
+                var weight = UsableWeight(requirement.Weight)
                     * (requirement.IsRequired ? _options.RequiredWeightMultiplier : 1);
                 weightedSum += weight * match.Score;
                 totalWeight += weight;
@@ -82,6 +78,13 @@
             var score = weightedSum / totalWeight * Math.Pow(1 - _options.MissingRequiredPenalty, missingRequired);
             return new MatchResult(Math.Clamp(score, 0, 1), matches, missingRequired);
         }
+
+        /// <summary>
+        /// The weight itself when it's above 0 and at most <see cref="MatchingOptions.MaxWeight"/>, else the default.
+        /// NaN fails both comparisons. Without the maximum, a huge weight overflows and makes the score NaN.
+        /// </summary>
+        private double UsableWeight(double? weight) =>
+            weight is > 0 and <= MatchingOptions.MaxWeight ? weight.Value : _options.DefaultWeight;
 
         private SkillMatch BestMatch(SkillGraph graph, List<StudentSkill> student, ProjectSkillRequirement requirement)
         {
@@ -221,13 +224,12 @@
 
         private static string ExplainLevel(int? studentLevel, int? minLevel, double factor)
         {
-            if (factor >= 1 || minLevel is null)
+            if (factor >= 1 || minLevel is not { } required)
             {
                 return string.Empty;
             }
-            return studentLevel is null
-                ? $" Level unknown; level {minLevel} required."
-                : $" Level {studentLevel} of {minLevel} required.";
+            var has = studentLevel is { } level ? $"Has {SkillLevels.NameOf(level)}" : "No level given";
+            return $" {has}, {SkillLevels.NameOf(required)} required.";
         }
 
         private readonly record struct Relation(MatchKind Kind, double Score, int? ViaSkillId)

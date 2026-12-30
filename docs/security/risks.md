@@ -73,3 +73,5 @@ Components (C…) and attack vectors (AV…) refer to Canvas 10.3–10.4. Status
 ## Automated build checks (Canvas 10.8, summary)
 
 Active on every pull request into `main`: gitleaks (full Git history), `npm audit` (blocks on high/critical), `dotnet list package --vulnerable --include-transitive`. Dependabot checks npm, NuGet and GitHub Actions weekly. Still to add: code scanning (CodeQL) and documenting GitHub push protection. These checks are mainly evidence for R11, R12, R13 and R19. Workflow runs prove the automation is active, not that every application control is implemented.
+
+Scope: both audits cover shipped code only. `npm audit` runs with `--omit=dev`, and `dotnet list` audits `ehb-connect.Server`, including the Matching and Esco libraries it references. The test projects (`*.Tests`) are not audited by J1. Dependabot watches them weekly, and CI runs with read-only permissions (accepted, R12).
