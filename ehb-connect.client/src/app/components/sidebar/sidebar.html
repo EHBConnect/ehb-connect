@@ -4,12 +4,41 @@ Loads different page contents.
 -->
 
 <h2>EhB Connect</h2>
+<button class="menu-toggle" (click)="toggleMenu()" aria-label="Open menu">☰</button>
 
-<ul>
-  <li><a routerLink="/overview">Overview</a></li>
-  <li><a routerLink="/find-projects">Find Projects</a></li>
-  <li><a routerLink="/skill-exchange">Skill Exchange</a></li>
-  <li><a routerLink="/project-matches">Project Matches</a></li>
-  <li><a routerLink="/messages">Messages</a></li>
-  <li><a routerLink="/profile">My Profile</a></li>
+<ul [class.open]="menuOpen">
+  <li>
+    <a routerLink="/overview">
+      <img src="house-line.png" alt="" class="nav-icon" /> Overview
+    </a>
+  </li>
+  <li>
+    <a routerLink="/find-projects">
+      <img src="magnifying-glass.png" alt="" class="nav-icon" /> Find Projects
+    </a>
+  </li>
+  <li>
+    <a routerLink="/skill-exchange">
+      <img src="arrows-left-right.png" alt="" class="nav-icon" /> Skill Exchange
+    </a>
+  </li>
+  <li>
+    <a routerLink="/project-matches">
+      <img src="handshake.png" alt="" class="nav-icon" /> Project Matches
+    </a>
+  </li>
+  <li>
+    <a routerLink="/messages">
+      <img src="chat-circle.png" alt="" class="nav-icon" /> Messages
+    </a>
+  </li>
+  <li>
+    <a routerLink="/profile">
+      <img src="user.png" alt="" class="nav-icon" /> My Profile
+    </a>
+  </li>
 </ul>
+
+<a class="logout" (click)="logout()">
+  <img src="sign-out.png" alt="" class="nav-icon" /> Log Out
+</a>

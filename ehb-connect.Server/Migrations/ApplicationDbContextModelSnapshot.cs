@@ -199,6 +199,62 @@ namespace ehb_connect.Server.Migrations
                     b.ToTable("ContactRequests", (string)null);
                 });
 
+            modelBuilder.Entity("ehb_connect.Server.Models.Occupation", b =>
+                {
+                    b.Property<int>("OccupationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OccupationId"));
+
+                    b.Property<string>("EscoUri")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastSyncedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NameNl")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.HasKey("OccupationId");
+
+                    b.HasIndex("EscoUri")
+                        .IsUnique();
+
+                    b.HasIndex("Name");
+
+                    b.ToTable("Occupations", (string)null);
+                });
+
+            modelBuilder.Entity("ehb_connect.Server.Models.OccupationSkill", b =>
+                {
+                    b.Property<int>("OccupationId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SkillId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsEssential")
+                        .HasColumnType("bit");
+
+                    b.HasKey("OccupationId", "SkillId");
+
+                    b.HasIndex("SkillId");
+
+                    b.ToTable("OccupationSkills", (string)null);
+                });
+
             modelBuilder.Entity("ehb_connect.Server.Models.Project", b =>
                 {
                     b.Property<int>("ProjectId")
@@ -242,14 +298,25 @@ namespace ehb_connect.Server.Migrations
                     b.Property<int>("SkillId")
                         .HasColumnType("int");
 
-                    b.Property<byte>("RequiredLevel")
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
+                    b.Property<byte?>("MinLevel")
                         .HasColumnType("tinyint");
+
+                    b.Property<double?>("Weight")
+                        .HasColumnType("float");
 
                     b.HasKey("ProjectId", "SkillId");
 
                     b.HasIndex("SkillId");
 
-                    b.ToTable("ProjectSkills", (string)null);
+                    b.ToTable("ProjectSkills", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ProjectSkills_MinLevel_Range", "[MinLevel] IS NULL OR [MinLevel] BETWEEN 1 AND 4");
+
+                            t.HasCheckConstraint("CK_ProjectSkills_Weight_Positive", "[Weight] IS NULL OR [Weight] > 0");
+                        });
                 });
 
             modelBuilder.Entity("ehb_connect.Server.Models.Skill", b =>
@@ -260,19 +327,149 @@ namespace ehb_connect.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SkillId"));
 
-                    b.Property<string>("Category")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("EscoSkillType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EscoUri")
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastSyncedAt")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("NameNl")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<int?>("ReuseLevel")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("int");
 
                     b.HasKey("SkillId");
 
-                    b.ToTable("Skills", (string)null);
+                    b.HasIndex("EscoUri")
+                        .IsUnique()
+                        .HasFilter("[EscoUri] IS NOT NULL");
+
+                    b.HasIndex("Name");
+
+                    b.HasIndex("IsEnabled", "Kind");
+
+                    b.ToTable("Skills", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Skills_EscoUri_RequiredForEsco", "[Source] <> 1 OR [EscoUri] IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("ehb_connect.Server.Models.SkillCollection", b =>
+                {
+                    b.Property<int>("SkillId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Collection")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("SkillId", "Collection");
+
+                    b.HasIndex("Collection");
+
+                    b.ToTable("SkillCollections", (string)null);
+                });
+
+            modelBuilder.Entity("ehb_connect.Server.Models.SkillHierarchy", b =>
+                {
+                    b.Property<int>("ParentSkillId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ChildSkillId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("ParentSkillId", "ChildSkillId");
+
+                    b.HasIndex("ChildSkillId");
+
+                    b.ToTable("SkillHierarchy", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SkillHierarchy_NotSelf", "[ParentSkillId] <> [ChildSkillId]");
+                        });
+                });
+
+            modelBuilder.Entity("ehb_connect.Server.Models.SkillLabel", b =>
+                {
+                    b.Property<int>("SkillLabelId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("SkillLabelId"));
+
+                    b.Property<bool>("IsPreferred")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<int>("SkillId")
+                        .HasColumnType("int");
+
+                    b.HasKey("SkillLabelId");
+
+                    b.HasIndex("Label");
+
+                    b.HasIndex("SkillId", "Language", "Label")
+                        .IsUnique();
+
+                    b.ToTable("SkillLabels", (string)null);
+                });
+
+            modelBuilder.Entity("ehb_connect.Server.Models.SkillRelation", b =>
+                {
+                    b.Property<int>("FromSkillId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ToSkillId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("FromSkillId", "ToSkillId");
+
+                    b.HasIndex("ToSkillId");
+
+                    b.ToTable("SkillRelations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SkillRelations_NotSelf", "[FromSkillId] <> [ToSkillId]");
+                        });
                 });
 
             modelBuilder.Entity("ehb_connect.Server.Models.User", b =>
@@ -387,14 +584,28 @@ namespace ehb_connect.Server.Migrations
                     b.Property<int>("SkillId")
                         .HasColumnType("int");
 
-                    b.Property<byte>("Level")
+                    b.Property<int>("Intent")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsConfirmed")
+                        .HasColumnType("bit");
+
+                    b.Property<byte?>("Level")
                         .HasColumnType("tinyint");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("int");
 
                     b.HasKey("UserId", "SkillId");
 
                     b.HasIndex("SkillId");
 
-                    b.ToTable("UserSkills", (string)null);
+                    b.ToTable("UserSkills", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_UserSkills_Level_Range", "[Level] IS NULL OR [Level] BETWEEN 1 AND 4");
+
+                            t.HasCheckConstraint("CK_UserSkills_Level_RequiredForOffered", "[Intent] <> 1 OR [Level] IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -473,6 +684,25 @@ namespace ehb_connect.Server.Migrations
                     b.Navigation("Sender");
                 });
 
+            modelBuilder.Entity("ehb_connect.Server.Models.OccupationSkill", b =>
+                {
+                    b.HasOne("ehb_connect.Server.Models.Occupation", "Occupation")
+                        .WithMany("OccupationSkills")
+                        .HasForeignKey("OccupationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ehb_connect.Server.Models.Skill", "Skill")
+                        .WithMany("OccupationSkills")
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Occupation");
+
+                    b.Navigation("Skill");
+                });
+
             modelBuilder.Entity("ehb_connect.Server.Models.Project", b =>
                 {
                     b.HasOne("ehb_connect.Server.Models.User", "Owner")
@@ -503,6 +733,66 @@ namespace ehb_connect.Server.Migrations
                     b.Navigation("Skill");
                 });
 
+            modelBuilder.Entity("ehb_connect.Server.Models.SkillCollection", b =>
+                {
+                    b.HasOne("ehb_connect.Server.Models.Skill", "Skill")
+                        .WithMany("Collections")
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Skill");
+                });
+
+            modelBuilder.Entity("ehb_connect.Server.Models.SkillHierarchy", b =>
+                {
+                    b.HasOne("ehb_connect.Server.Models.Skill", "ChildSkill")
+                        .WithMany("Parents")
+                        .HasForeignKey("ChildSkillId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ehb_connect.Server.Models.Skill", "ParentSkill")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentSkillId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("ChildSkill");
+
+                    b.Navigation("ParentSkill");
+                });
+
+            modelBuilder.Entity("ehb_connect.Server.Models.SkillLabel", b =>
+                {
+                    b.HasOne("ehb_connect.Server.Models.Skill", "Skill")
+                        .WithMany("Labels")
+                        .HasForeignKey("SkillId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Skill");
+                });
+
+            modelBuilder.Entity("ehb_connect.Server.Models.SkillRelation", b =>
+                {
+                    b.HasOne("ehb_connect.Server.Models.Skill", "FromSkill")
+                        .WithMany("RelationsFrom")
+                        .HasForeignKey("FromSkillId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ehb_connect.Server.Models.Skill", "ToSkill")
+                        .WithMany("RelationsTo")
+                        .HasForeignKey("ToSkillId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("FromSkill");
+
+                    b.Navigation("ToSkill");
+                });
+
             modelBuilder.Entity("ehb_connect.Server.Models.UserSkill", b =>
                 {
                     b.HasOne("ehb_connect.Server.Models.Skill", "Skill")
@@ -522,6 +812,11 @@ namespace ehb_connect.Server.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ehb_connect.Server.Models.Occupation", b =>
+                {
+                    b.Navigation("OccupationSkills");
+                });
+
             modelBuilder.Entity("ehb_connect.Server.Models.Project", b =>
                 {
                     b.Navigation("ProjectSkills");
@@ -529,7 +824,21 @@ namespace ehb_connect.Server.Migrations
 
             modelBuilder.Entity("ehb_connect.Server.Models.Skill", b =>
                 {
+                    b.Navigation("Children");
+
+                    b.Navigation("Collections");
+
+                    b.Navigation("Labels");
+
+                    b.Navigation("OccupationSkills");
+
+                    b.Navigation("Parents");
+
                     b.Navigation("ProjectSkills");
+
+                    b.Navigation("RelationsFrom");
+
+                    b.Navigation("RelationsTo");
 
                     b.Navigation("UserSkills");
                 });
