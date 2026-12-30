@@ -12,6 +12,21 @@ export class App {
 
   constructor(public router: Router) { }
 
+  sessionNotice(): string {
+    if (this.router.url.split(/[?#]/, 1)[0] !== '/login') {
+      return '';
+    }
+
+    const reason = this.router.parseUrl(this.router.url).queryParamMap.get('reason');
+    if (reason === 'session-required') {
+      return 'Je sessie is verlopen of je bent niet ingelogd. Log in om verder te gaan.';
+    }
+    if (reason === 'session-unavailable') {
+      return 'Je sessie kan momenteel niet worden gecontroleerd. Probeer opnieuw wanneer de server bereikbaar is.';
+    }
+    return '';
+  }
+
   isAuthPage(): boolean {
     const path = this.router.url.split('?')[0];
 

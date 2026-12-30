@@ -10,6 +10,9 @@ The router-outlet loads the active page component!
   }
 
   <main>
+    @if (sessionNotice(); as notice) {
+      <p class="session-notice" role="status">{{ notice }}</p>
+    }
     <router-outlet></router-outlet>
   </main>
 
