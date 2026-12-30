@@ -73,7 +73,7 @@ namespace ehb_connect.Server.Tests.Api
         {
             var client = await _api.LoginAsync("Dave");
 
-            // The user id in the body must be ignored: the user comes from the session (dev rule 2, SAT 4).
+            // The user id in the body must be ignored: the user comes from the session.
             var response = await client.PostAsJsonAsync(Url,
                 new { skillId = _api.Skills.MySql, level = "Expert", userId = _api.People.Carol });
 
