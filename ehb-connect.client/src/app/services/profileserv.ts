@@ -1,8 +1,10 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { Auth } from './auth';
 
 export interface UserProfile {
+  id: string;
   firstName: string;
   lastName: string;
   campus: string;
@@ -14,15 +16,15 @@ export interface UserProfile {
   providedIn: 'root',
 })
 export class ProfileService {
-  private readonly baseUrl = '/api/user/me';
-
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private auth: Auth) {}
 
   getProfile(): Observable<UserProfile> {
-    return this.http.get<UserProfile>(this.baseUrl);
+    const id = this.auth.getUserId();
+    return this.http.get<UserProfile>(`/api/user/${id}`);
   }
 
   updateProfile(data: UserProfile): Observable<UserProfile> {
-    return this.http.put<UserProfile>(this.baseUrl, data);
+    const id = this.auth.getUserId();
+    return this.http.put<UserProfile>(`/api/user/${id}`, data);
   }
 }

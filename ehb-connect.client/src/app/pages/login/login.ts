@@ -1,11 +1,9 @@
 
 import { Component } from '@angular/core';
-import {
-  FormBuilder,
-  Validators
-} from '@angular/forms';
-import { Auth } from '../../services/auth';
+import { FormBuilder, Validators } from '@angular/forms';
+import { Auth, UserProfile } from '../../services/auth';
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 
 @Component({
   selector: 'app-login',
@@ -19,12 +17,12 @@ export class Login {
 
   form;
 
-  constructor(private fb: FormBuilder, private auth: Auth, private router: Router) {
+  constructor(private fb: FormBuilder,
+    private auth: Auth,
+    private router: Router,
+    private http: HttpClient) {
     this.form = this.fb.nonNullable.group({
-      email: ['', [
-        Validators.required,
-        Validators.email
-      ]],
+      email: ['', [Validators.required, Validators.email]],
       password: ['', Validators.required]
     });
   }
@@ -44,11 +42,21 @@ export class Login {
     // Relevant values are extracted to be used/sent to the backend
     const { email, password } = this.form.getRawValue();
 
-    // Call login service made in auth
+    // After login, fetch the current user and store the id so we can use the existing UpdateUser endpoint.
     this.auth.login(email, password).subscribe({
-      next: () => this.router.navigate(['/overview']), // If positive backend response then proceed to pverview page
+      next: () => {
+        this.http.get<UserProfile>('/api/user/me').subscribe(user => {
+          this.auth.setUserId(user.id);
+          this.router.navigate(['/overview']);
+        });
+      },
       error: () => this.message = 'Inloggen mislukt. Controleer je gegevens.'
     });
+
+    // this.auth.login(email, password).subscribe({
+    //   next: () => this.router.navigate(['/overview']), // If positive backend response then proceed to pverview page
+    //   error: () => this.message = 'Inloggen mislukt. Controleer je gegevens.'
+    // });
   }
 }
 

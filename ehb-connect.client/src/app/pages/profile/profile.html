@@ -13,23 +13,23 @@
       <div class="fields">
         <div>
           <label for="firstName">First Name</label>
-          <input id="firstName" type="text" [value]="profile?.firstName"/>
+          <input id="firstName" type="text" [value]="profile.firstName" (input)="profile.firstName = $any($event.target).value" />
         </div>
         <div>
           <label for="lastName">Last Name</label>
-          <input id="lastName" type="text" [value]="profile?.lastName"/>
+          <input id="lastName" type="text" [value]="profile.lastName" (input)="profile.lastName = $any($event.target).value" />
         </div>
         <div>
           <label for="campus">Campus</label>
-          <input id="campus" type="text" [value]="profile?.campus"/>
+          <input id="campus" type="text" [value]="profile.campus" (input)="profile.campus = $any($event.target).value" />
         </div>
         <div>
           <label for="programme">Programme</label>
-          <input id="programme" type="text" [value]="profile?.programme"/>
+          <input id="programme" type="text" [value]="profile.programme" (input)="profile.programme = $any($event.target).value" />
         </div>
         <div>
           <label for="availability">Availability</label>
-          <input id="availability" type="text" [value]="profile?.availability"/>
+          <input id="availability" type="text" [value]="profile.availability" (input)="profile.availability = $any($event.target).value" />
         </div>
       </div>
 
@@ -52,7 +52,7 @@
           <input type="checkbox" id="visible" checked />
           <label for="visible">Visible to others</label>
         </div>
-        <button>Save Changes</button>
+        <button (click)="save()">Save Changes</button>
       </div>
     </div>
   </div>

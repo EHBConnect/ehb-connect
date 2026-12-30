@@ -18,6 +18,16 @@ export interface RegisterResponse {
   message: string;
 }
 
+//Data of the user
+export interface UserProfile {
+  id: string;
+  firstName: string;
+  lastName: string;
+  campus: string;
+  programme: string;
+  availability?: string;
+}
+
 //this is a service we can use anywhere in the app
 @Injectable({
   providedIn: 'root',
@@ -39,8 +49,19 @@ export class Auth {
       withCredentials: true
     });
   }
+
   //Same for the logout endpoint
   logout() {
     return this.http.post('/api/auth/logout', {});
+  }
+
+  // Store the user id after login so we can use the existing UserController endpoint.
+  setUserId(id: string): void {
+    localStorage.setItem('userId', id);
+  }
+
+  // Retrieve the stored user id.
+  getUserId(): string | null {
+    return localStorage.getItem('userId');
   }
 }
