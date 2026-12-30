@@ -1,6 +1,6 @@
 # 0003 – Frontend route protection and expired-session handling
 
-Status: Accepted - Date: 2026-12-28
+Status: Accepted · Date: 2026-12-28 · Owner: Greet
 
 ## Context
 
