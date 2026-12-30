@@ -16,6 +16,7 @@ main {
   flex: 1;
   min-width: 0;
   padding: 20px;
+  overflow-y: auto;
 }
 
 .auth-layout {
@@ -23,9 +24,15 @@ main {
   padding: 0;
 }
 
-  .auth-layout main {
-    padding: 0;
+.auth-layout main {
+  padding: 0;
+}
+
+@media (min-width: 701px) {
+  main {
+    margin-left: 280px;
   }
+}
 
 @media (max-width: 700px) {
   .app-layout:not(.auth-layout) {

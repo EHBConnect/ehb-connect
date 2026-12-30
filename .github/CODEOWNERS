@@ -1,0 +1,6 @@
+# CODEOWNERS: who is asked to review changes to these paths (decision 0002).
+# Owner of the security process and the guardrails: Tom.
+/.claude/                      @TomIgnoul
+/.github/                      @TomIgnoul
+/docs/security/                @TomIgnoul
+/docs/decisions/               @TomIgnoul

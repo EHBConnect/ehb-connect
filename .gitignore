@@ -8,3 +8,6 @@
 **/obj/
 **/.vs/
 *.user
+
+# Local security review reports (decision 0002); never committed
+.scratch/
