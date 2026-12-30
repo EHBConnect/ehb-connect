@@ -90,16 +90,26 @@ input[type="text"] {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 10px;
+  margin-top: 20px;
+}
+
+.save-btn,
+.delete-btn {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
+
+.save-btn {
+  background: white;
+  color: #1e2937;
 }
 
 .delete-btn {
   background: darkred;
   color: white;
-  border: none;
-  padding: 12px 16px;
-  border-radius: 6px;
-  cursor: pointer;
+  margin-left: 30px;
 }
 
 .checkbox-field {
