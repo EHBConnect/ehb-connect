@@ -18,10 +18,6 @@ namespace ehb_connect.Server.DTO
         //min.niveau dat kandidaat moet hebben, dat mag null zijn.
         public SkillLevel? MinLevel { get; set; }
 
-        [Range(double.Epsilon, double.MaxValue)]
-        
-        // bepaalde skill kan zwaarder doorwegen dan andere. 
-        public double? Weight { get; set; }
     }
 
     // DTO om een skill aan een project toe te voegen
@@ -42,7 +38,7 @@ namespace ehb_connect.Server.DTO
 
         [JsonConverter(typeof(JsonStringEnumConverter<SkillLevel>))]
         public SkillLevel? MinLevel { get; set; }
-
+        // hier mag weight blijven staan, zodat waarde kan uitgelezen worden, maar niet door de gebruiker gewijzigd worden
         public double? Weight { get; set; }
     }
 }
