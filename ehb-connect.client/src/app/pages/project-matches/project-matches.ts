@@ -7,5 +7,5 @@ import { Component } from '@angular/core';
   styleUrl: './project-matches.css',
 })
 export class ProjectMatches {
-
+  // TODO: haal matches op via MatchService
 }

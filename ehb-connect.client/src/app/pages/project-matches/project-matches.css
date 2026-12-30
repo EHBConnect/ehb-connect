@@ -37,36 +37,58 @@ h1 {
   flex: 1;
 }
 
-  .match-content h3 {
-    margin: 0 0 8px;
-  }
+.match-content h3 {
+  margin: 0 0 8px;
+}
 
-  .match-content p {
-    margin: 0 0 12px;
-    font-size: 14px;
-    color: #cbd5e1;
-  }
+.match-content p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: #cbd5e1;
+}
 
-  .match-content button {
-    background: white;
-    color: #1e2937;
-    border: none;
-    padding: 8px 16px;
-    border-radius: 6px;
-    cursor: pointer;
-  }
+.match-content button {
+  background: white;
+  color: #1e2937;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
 
 .match-score {
   text-align: center;
   min-width: 100px;
 }
 
-  .match-score strong {
-    display: block;
-    font-size: 24px;
+.match-score strong {
+  display: block;
+  font-size: 24px;
+}
+
+.match-score span {
+  font-size: 12px;
+  color: #94a3b8;
+}
+
+@media (max-width: 768px) {
+  .match-card {
+    flex-direction: column;
+    align-items: center;
   }
 
-  .match-score span {
-    font-size: 12px;
-    color: #94a3b8;
+  .match-image {
+    width: 100%;
+    max-width: 200px;
+    height: 120px;
   }
+
+  .match-content,
+  .match-score {
+    text-align: center;
+  }
+
+  button {
+    margin: 10px;
+  }
+}
