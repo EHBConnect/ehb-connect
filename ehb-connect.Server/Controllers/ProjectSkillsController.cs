@@ -130,8 +130,8 @@ namespace ehb_connect.Server.Controllers
                 ProjectId = projectId,
                 SkillId = dto.SkillId,
                 IsRequired = dto.IsRequired,
-                MinLevel = dto.MinLevel,
-                Weight = dto.Weight
+                MinLevel = dto.MinLevel
+                //krijgt standaard Weight = null
             };
 
             _context.ProjectSkills.Add(projectSkill);
@@ -188,7 +188,6 @@ namespace ehb_connect.Server.Controllers
 
             projectSkill.IsRequired = dto.IsRequired;
             projectSkill.MinLevel = dto.MinLevel;
-            projectSkill.Weight = dto.Weight;
 
             await _context.SaveChangesAsync();
 
