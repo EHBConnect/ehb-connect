@@ -93,6 +93,15 @@ input[type="text"] {
   margin-top: 10px;
 }
 
+.delete-btn {
+  background: darkred;
+  color: white;
+  border: none;
+  padding: 12px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
 .checkbox-field {
   display: flex;
   align-items: center;

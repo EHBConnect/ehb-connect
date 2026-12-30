@@ -27,4 +27,9 @@ export class ProfileService {
     const id = this.auth.getUserId();
     return this.http.put<UserProfile>(`/api/user/${id}`, data);
   }
+
+  deleteAccount(): Observable<any> {
+    const id = this.auth.getUserId();
+    return this.http.delete(`/api/user/${id}`);
+  }
 }
