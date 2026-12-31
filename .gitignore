@@ -11,3 +11,14 @@
 
 # Local security review reports (decision 0002); never committed
 .scratch/
+
+# Local database files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# SQL Server local database files
+*.mdf
+*.ldf

@@ -1,1 +1,54 @@
-<h1>Find Projects Page</h1>
+<div class="find-container">
+  <h1>Find a Project</h1>
+
+  <!-- TODO Greet: knop om een nieuw project aan te maken (ProjectService) -->
+  <button class="create-btn" (click)="toggleForm()">Create project</button>
+
+  @if (showForm) {
+  <div class="create-form">
+    <h3>Nieuw project</h3>
+    <input type="text" placeholder="Projectnaam" />
+    <textarea placeholder="Beschrijving"></textarea>
+    <input type="text" placeholder="Skills (komma gescheiden)" />
+    <!-- TODO : image upload (logica bestaat nog niet maar kan in principe geskipt worden) + skills uit ESCO koppelen -->
+    <button class="accept-btn" (click)="createProject()">Aanmaken</button>
+    <button class="reject-btn" (click)="toggleForm()">Annuleren</button>
+  </div>
+  }
+
+  <div class="card-stack">
+    <div class="project-card">
+      <div class="project-image"></div>
+      <h3>Name Project</h3>
+      <p>Project Objective</p>
+      <div class="skills">
+        <span>Skills Required:</span>
+        <span class="tag">Label</span>
+        <span class="tag">Label</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="reject" aria-label="Reject project">
+      <img src="thumbs-down.png" alt="" class="action-icon" />
+    </button>
+    <button class="info" aria-label="More info">
+      <img src="info.png" alt="" class="action-icon" />
+    </button>
+    <button class="accept" aria-label="Accept project">
+      <img src="thumbs-up.png" alt="" class="action-icon" />
+    </button>
+  </div>
+
+  <!-- TODO Greet/Wesley: matching score/percentage tonen op basis van skills -->
+  <div class="criteria">
+    <h4>Matching Criteria</h4>
+    <div class="tags">
+      <span>Label</span>
+      <span>Label</span>
+      <span>Label</span>
+      <span>Label</span>
+    </div>
+  </div>
+</div>

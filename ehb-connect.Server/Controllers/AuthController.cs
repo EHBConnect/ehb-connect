@@ -61,6 +61,15 @@ namespace ehb_connect.Server.Controllers
             return Ok(new { message = "Account created successfully." });
         }
 
+        // The SPA can verify the HttpOnly Identity session without receiving user data.
+        [HttpGet("session")]
+        [Authorize]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+        public IActionResult Session()
+        {
+            return NoContent();
+        }
+
         [HttpPost("logout")]
         [Authorize]
         public async Task<IActionResult> Logout()

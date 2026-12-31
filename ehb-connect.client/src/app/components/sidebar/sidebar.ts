@@ -9,6 +9,11 @@ import { Auth } from '../../services/auth';
   styleUrl: './sidebar.css',
 })
 export class Sidebar {
+  menuOpen = false;
+
+  toggleMenu(): void {
+    this.menuOpen = !this.menuOpen;
+  }
   constructor(
     private auth: Auth,
     private router: Router
