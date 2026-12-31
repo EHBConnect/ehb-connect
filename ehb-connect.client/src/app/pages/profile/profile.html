@@ -4,7 +4,7 @@
   <div class="profile-box">
     <div class="left">
       <img src="user-circle.png" alt="Profile picture" class="avatar" />
-      <p>Name User</p>
+      <p>{{ profile.firstName }} {{ profile.lastName }}</p>
     </div>
 
     <div class="right">
@@ -13,26 +13,31 @@
       <div class="fields">
         <div>
           <label for="firstName">First Name</label>
-          <input id="firstName" type="text" />
+          <input id="firstName" type="text" [value]="profile.firstName" (input)="profile.firstName = $any($event.target).value" />
         </div>
         <div>
           <label for="lastName">Last Name</label>
-          <input id="lastName" type="text" />
+          <input id="lastName" type="text" [value]="profile.lastName" (input)="profile.lastName = $any($event.target).value" />
         </div>
         <div>
           <label for="campus">Campus</label>
-          <input id="campus" type="text" />
+          <input id="campus" type="text" [value]="profile.campus" (input)="profile.campus = $any($event.target).value" />
         </div>
         <div>
           <label for="programme">Programme</label>
-          <input id="programme" type="text" />
+          <input id="programme" type="text" [value]="profile.programme" (input)="profile.programme = $any($event.target).value" />
         </div>
         <div>
           <label for="availability">Availability</label>
-          <input id="availability" type="text" />
+          <input id="availability" type="text" [value]="profile.availability" (input)="profile.availability = $any($event.target).value" />
+        </div>
+        <div class="full-width no-border">
+          <label for="bio">Bio</label>
+          <textarea id="bio" rows="1" [value]="profile.bio" (input)="profile.bio = $any($event.target).value"></textarea>
         </div>
       </div>
 
+      <!-- TODO: replace dummy skills with real data from SkillService -->
       <div class="skills">
         <h4>Skills Offered</h4>
         <div class="skill-tags">
@@ -49,10 +54,13 @@
 
       <div class="bottom">
         <div class="checkbox-field">
-          <input type="checkbox" id="visible" checked />
+          <input type="checkbox" id="visible" [checked]="profile.isVisible" (change)="profile.isVisible = $any($event.target).checked" />
           <label for="visible">Visible to others</label>
         </div>
-        <button>Save Changes</button>
+        <div class="bottom">
+          <button class="save-btn" (click)="save()">Save Changes</button>
+          <button class="delete-btn" (click)="delete()">Delete User</button>
+        </div>
       </div>
     </div>
   </div>

@@ -13,7 +13,7 @@ export interface RegisterRequest {
   availability?: string;
 }
 
-//what the backend answers back (a message + the new user id)
+//what the backend answers back (a message)
 export interface RegisterResponse {
   message: string;
 }
@@ -27,7 +27,7 @@ export interface RegisterResponse {
 export class Auth {
   private readonly registerUrl = '/api/auth/register';
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient) { }
 
   register(request: RegisterRequest): Observable<RegisterResponse> {
     return this.http.post<RegisterResponse>(this.registerUrl, request);
@@ -39,8 +39,19 @@ export class Auth {
       withCredentials: true
     });
   }
+
   //Same for the logout endpoint
   logout() {
     return this.http.post('/api/auth/logout', {});
   }
+
+  // Store the user id after login so we can use the existing UserController endpoint.
+  // setUserId(id: string): void {
+  //   localStorage.setItem('userId', id);
+  // }
+
+  // // Retrieve the stored user id.
+  // getUserId(): string | null {
+  //   return localStorage.getItem('userId');
+  // }
 }

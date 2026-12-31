@@ -68,6 +68,15 @@ namespace ehb_connect.Server.Controllers
             return Ok(users);
         }
 
+        // Custom endpoint to get current logged users id
+        [HttpGet("me")]
+        public async Task<IActionResult> GetMe()
+        {
+            var userId = _userManager.GetUserId(User);
+            if (userId == null) return Unauthorized();
+            return await GetUserById(userId);
+        }
+
         // Get one profile by ID.
         // Owner or admin: full profile. Anyone else: public fields only, and hidden profiles
         // answer exactly like a non-existing user, so their existence isn't revealed (ASVS 8.2.2, R10, SAT 3).
