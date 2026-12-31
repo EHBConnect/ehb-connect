@@ -1,1 +1,35 @@
-<h1>Messages Page</h1>
+<div class="messages-container">
+  <h1>Contact Overview</h1>
+
+  <div class="messages-box">
+    <!-- Mijn verzoeken (die ik zelf heb verstuurd) -->
+    <div class="conversations">
+      <h3>My Contact Requests</h3>
+      @for (request of sent; track request.contactRequestId) {
+      <div class="conversation">
+        <strong>{{ request.projectTitle }}</strong>
+        <p>To: {{ request.receiverName }}</p>
+        <span>{{ request.status }}</span>
+      </div>
+      }
+    </div>
+
+    <!-- Verzoeken aan mij (die anderen naar mijn projecten hebben gestuurd) -->
+    <div class="chat">
+      <h3>Requests To Me</h3>
+      @for (request of received; track request.contactRequestId) {
+      <div class="conversation">
+        <strong>{{ request.projectTitle }}</strong>
+        <p>From: {{ request.senderName }}</p>
+        <!-- Alleen knoppen tonen als de status nog Pending is -->
+        @if (request.status === 'Pending') {
+        <button (click)="respond(request.contactRequestId, true)">Accept</button> <!-- // Styling moet nog toegevoegd worden -->
+        <button (click)="respond(request.contactRequestId, false)">Deny</button> <!-- // Styling moet nog toegevoegd worden -->
+        } @else {
+        <span>{{ request.status }}</span>
+        }
+      </div>
+      }
+    </div>
+  </div>
+</div>
