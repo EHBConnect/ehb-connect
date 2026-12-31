@@ -18,6 +18,16 @@ export class Messages implements OnInit {
   // Wordt uitgevoerd wanneer de pagina geladen wordt
   ngOnInit(): void {
     this.load();
+    this.contact.getSentRequests().subscribe(data => {
+      this.sent = data.length > 0 ? data : [
+        { contactRequestId: 1, projectTitle: 'Project A', senderName: 'Jij', receiverName: 'Anna', status: 'Pending' }
+      ];
+    });
+    this.contact.getReceivedRequests().subscribe(data => {
+      this.received = data.length > 0 ? data : [
+        { contactRequestId: 2, projectTitle: 'Project B', senderName: 'Mark', receiverName: 'Jij', status: 'Pending' }
+      ];
+    });
   }
 
   // Haal de verzoeken op van de backend
