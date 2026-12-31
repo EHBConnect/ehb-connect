@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ProfileService, UserProfile } from '../../services/profileserv';
+import { ProfileService, UserProfile, UpdateUserRequest } from '../../services/profileserv';
 import { Router } from '@angular/router';
 import { Auth } from '../../services/auth';
 
@@ -20,23 +20,36 @@ export class Profile implements OnInit {
 
   // Extract and show users data
   ngOnInit(): void {
-    this.profileService.getProfile().subscribe(data => {
-      this.profile = data;
+    this.profileService.getProfile().subscribe({
+      next: (data) => this.profile = data,
+      error: () => this.router.navigate(['/login'])
     });
   }
 
   // Update/Save changes
   save(): void {
-    this.profileService.updateProfile(this.profile!).subscribe(() => {
-      alert('Changes Saved!');
+    const request: UpdateUserRequest = {
+      firstName: this.profile.firstName,
+      lastName: this.profile.lastName,
+      campus: this.profile.campus,
+      programme: this.profile.programme,
+      availability: this.profile.availability
+    };
+
+    this.profileService.updateProfile(this.profile.id, request).subscribe({
+      next: () => alert('Changes Saved!'),
+      error: () => alert('Opslaan mislukt')
     });
   }
 
   // Delete Account
   delete(): void {
-    if (confirm('Weet je het zeker?')) {
-      this.profileService.deleteAccount().subscribe(() => {
-        this.auth.logout().subscribe(() => this.router.navigate(['/login']));
+    if (confirm('Are you sure?')) {
+      this.profileService.deleteAccount(this.profile.id).subscribe({
+        next: () => {
+          this.auth.logout().subscribe(() => this.router.navigate(['/login']));
+        },
+        error: () => this.router.navigate(['/login'])
       });
     }
   }

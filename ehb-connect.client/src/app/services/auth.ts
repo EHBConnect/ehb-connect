@@ -18,16 +18,6 @@ export interface RegisterResponse {
   message: string;
 }
 
-//Data of the user
-export interface UserProfile {
-  id: string;
-  firstName: string;
-  lastName: string;
-  campus: string;
-  programme: string;
-  availability?: string;
-}
-
 //this is a service we can use anywhere in the app
 @Injectable({
   providedIn: 'root',
@@ -37,7 +27,7 @@ export interface UserProfile {
 export class Auth {
   private readonly registerUrl = '/api/auth/register';
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(private readonly http: HttpClient) { }
 
   register(request: RegisterRequest): Observable<RegisterResponse> {
     return this.http.post<RegisterResponse>(this.registerUrl, request);
@@ -56,12 +46,12 @@ export class Auth {
   }
 
   // Store the user id after login so we can use the existing UserController endpoint.
-  setUserId(id: string): void {
-    localStorage.setItem('userId', id);
-  }
+  // setUserId(id: string): void {
+  //   localStorage.setItem('userId', id);
+  // }
 
-  // Retrieve the stored user id.
-  getUserId(): string | null {
-    return localStorage.getItem('userId');
-  }
+  // // Retrieve the stored user id.
+  // getUserId(): string | null {
+  //   return localStorage.getItem('userId');
+  // }
 }
