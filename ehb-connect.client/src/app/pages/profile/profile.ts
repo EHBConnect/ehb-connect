@@ -57,9 +57,7 @@ export class Profile implements OnInit {
   delete(): void {
     if (confirm('Are you sure?')) {
       this.profileService.deleteAccount(this.profile.id).subscribe({
-        next: () => {
-          this.auth.logout().subscribe(() => this.router.navigate(['/login']));
-        },
+        next: () => this.router.navigate(['/login']),
         error: () => this.router.navigate(['/login'])
       });
     }
