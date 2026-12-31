@@ -10,7 +10,16 @@ import { Auth } from '../../services/auth';
   styleUrl: './profile.css',
 })
 export class Profile implements OnInit {
-  profile: UserProfile = { id: '', firstName: '', lastName: '', campus: '', programme: '', availability: '' };
+  profile: UserProfile = {
+    id: '',
+    firstName: '',
+    lastName: '',
+    campus: '',
+    programme: '',
+    bio: '',
+    availability: '',
+    isVisible: true
+  };
 
   constructor(
     private profileService: ProfileService,
@@ -33,7 +42,9 @@ export class Profile implements OnInit {
       lastName: this.profile.lastName,
       campus: this.profile.campus,
       programme: this.profile.programme,
-      availability: this.profile.availability
+      bio: this.profile.bio,
+      availability: this.profile.availability,
+      isVisible: this.profile.isVisible
     };
 
     this.profileService.updateProfile(this.profile.id, request).subscribe({

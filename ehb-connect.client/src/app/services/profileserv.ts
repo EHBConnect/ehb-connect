@@ -8,7 +8,9 @@ export interface UserProfile {
   lastName: string;
   campus: string;
   programme: string;
+  bio?: string;
   availability?: string;
+  isVisible: boolean;
 }
 
 export interface UpdateUserRequest {
@@ -16,7 +18,13 @@ export interface UpdateUserRequest {
   lastName: string;
   campus: string;
   programme: string;
+  bio?: string;
   availability?: string;
+  isVisible: boolean;
+}
+
+export interface MessageResponse {
+  message: string;
 }
 
 @Injectable({

@@ -31,6 +31,10 @@
           <label for="availability">Availability</label>
           <input id="availability" type="text" [value]="profile.availability" (input)="profile.availability = $any($event.target).value" />
         </div>
+        <div class="full-width no-border">
+          <label for="bio">Bio</label>
+          <textarea id="bio" rows="1" [value]="profile.bio" (input)="profile.bio = $any($event.target).value"></textarea>
+        </div>
       </div>
 
       <!-- TODO: replace dummy skills with real data from SkillService -->
@@ -50,11 +54,8 @@
 
       <div class="bottom">
         <div class="checkbox-field">
-          <!-- Visible to others: can be used later when other users can view profiles (skill exchange / matches). -->
-          <!--
-      <input type="checkbox" id="visible" [checked]="profile.isVisible" (change)="profile.isVisible = $any($event.target).checked" />
-      <label for="visible">Visible to others</label>
-      -->
+          <input type="checkbox" id="visible" [checked]="profile.isVisible" (change)="profile.isVisible = $any($event.target).checked" />
+          <label for="visible">Visible to others</label>
         </div>
         <div class="bottom">
           <button class="save-btn" (click)="save()">Save Changes</button>

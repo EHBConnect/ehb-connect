@@ -35,19 +35,6 @@ h1 {
   flex: 1;
 }
 
-.fields {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  margin: 20px 0;
-}
-
-.fields > div,
-.full-width {
-  border-bottom: 1px solid #334155;
-  padding-bottom: 16px;
-}
-
 label {
   display: block;
   margin-bottom: 6px;
@@ -119,9 +106,9 @@ input[type="text"] {
   margin: 0;
 }
 
-  .checkbox-field input {
-    width: auto;
-  }
+.checkbox-field input {
+  width: auto;
+}
 
 button {
   background: white;
@@ -131,6 +118,29 @@ button {
   border-radius: 6px;
   cursor: pointer;
   font-weight: 500;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin: 20px 0;
+  border-bottom: 1px solid #334155;
+  padding-bottom: 16px;
+}
+
+textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: none;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+  background: white;
+  color: #1e2937;
+  height: 40px;
+  min-height: 40px;
 }
 
 @media (max-width: 700px) {
